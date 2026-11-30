@@ -2758,9 +2758,9 @@ dashboard-analytics:
       repo: "git@github.com:HCM-BAUCHI/health-campaign-config"
       branch: "PROD"
   config-schema-paths: "file:///work-dir/health-campaign-config/egov-dss-dashboards/ch/dashboard-analytics/*.json"
-is-central-instance: "true"
-central-instance-tenants: "oy,ko,na,jg,pl,ab,kd,ba,ke,ch,bo,so,zf,go,ad,kb,gabon,abia,namibia,si"
-central-instance-base-path: "file:///work-dir/health-campaign-config/egov-dss-dashboards"
+  is-central-instance: "true"
+  central-instance-tenants: "oy,ko,na,jg,pl,ab,kd,ba,ke,ch,bo,so,zf,go,ad,kb,gabon,abia,namibia,si"
+  central-instance-base-path: "file:///work-dir/health-campaign-config/egov-dss-dashboards"
 
 
 beneficiary-idgen:
