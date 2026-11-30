@@ -2835,6 +2835,11 @@ superset:
   # No ClickHouse connection for now
   clickhouse:
     enabled: false
+  # GA4 on the Gabon ITN Superset only (GTM-PKQK66XK / G-D61MZCYK7P); bauchi-hcm.digit.org/superset is not tracked
+  analytics:
+    loaders:
+      - host: gabon-hcm.digit.org
+        src: https://central-instance-assets.s3.af-south-1.amazonaws.com/gabon/gabon_superset_gtm_ga4.json
 
 # Lenspack ("Ask HCM" on the Gabon ITN dashboard). Read by backbone-services/lenspack and backbone-services/superset.
 # Setup notes: github.com/egovernments/innovations/blob/master/nl-dashboard/docs/gabon-pilot-config-notes.md

@@ -123,6 +123,23 @@ data:
         logging.getLogger(__name__).exception("Lenspack plugin not loaded; Superset runs without it")
     {{- end }}
 
+    {{- if .Values.analytics.loaders }}
+
+    # Google Analytics (analytics.loaders): extend Superset's default CSP so GTM/GA can send hits. script-src needs
+    # nothing: the loader tag carries the nonce and 'strict-dynamic' trusts the scripts it adds.
+    import copy as _copy
+
+    _defaults = sys.modules.get("superset.config")   # this file is imported by superset.config, after its defaults
+    if _defaults is None:
+        import superset.config as _defaults  # noqa: E402
+    TALISMAN_CONFIG = _copy.deepcopy(_defaults.TALISMAN_CONFIG)
+    _csp = TALISMAN_CONFIG["content_security_policy"]
+    _GA = ["https://www.googletagmanager.com", "https://*.google-analytics.com",
+           "https://*.analytics.google.com", "https://www.google.com"]
+    for _key in ("connect-src", "img-src"):
+        _csp[_key] = list(_csp.get(_key) or ["'self'"]) + _GA
+    {{- end }}
+
   # Init container: prepares Superset before the web server starts. Every step is idempotent (runs on each start).
   setup.sh: |
     #!/usr/bin/env bash
@@ -272,3 +289,14 @@ data:
                     print(f"reset password of {LENSPACK_USER}")
         {{- end }}
         print("Superset setup done")
+  {{- if .Values.analytics.loaders }}
+
+  # Mounted over the image's empty templates/tail_js_custom_extra.html (analytics.templatePath): end of every page
+  tail_js_custom_extra.html: |
+    {% import "superset/macros.html" as macros %}
+    {{- range .Values.analytics.loaders }}
+    {% if request.host == {{ .host | quote }} %}
+    <script nonce="{{ "{{" }} macros.get_nonce() {{ "}}" }}" src={{ .src | quote }}></script>
+    {% endif %}
+    {{- end }}
+  {{- end }}
