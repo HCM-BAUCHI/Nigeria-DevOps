@@ -143,6 +143,11 @@ spec:
               subPath: superset_config.py
             - name: home
               mountPath: /app/superset_home
+            {{- if .Values.analytics.loaders }}
+            - name: config
+              mountPath: {{ .Values.analytics.templatePath }}
+              subPath: tail_js_custom_extra.html
+            {{- end }}
             {{- if .Values.lenspack.enabled }}
             - name: lenspack
               mountPath: /app/lenspack
