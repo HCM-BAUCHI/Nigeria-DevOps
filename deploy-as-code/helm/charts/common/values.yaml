@@ -113,6 +113,8 @@ initContainers:
           value: "namibia"
           {{- else if eq .Values.namespace "gabon" }}
           value: "gabon"
+          {{- else if eq .Values.namespace "abuja" }}
+          value: "ab"
           {{- else }}
           value: "public"
           {{- end }}
