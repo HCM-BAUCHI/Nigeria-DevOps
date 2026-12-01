@@ -148,3 +148,14 @@ lenspack:
   roles:
     user: "Lenspack user"
     admin: "Lenspack admin"
+
+# Google Analytics (GTM + GA4) per host: each loader is a script added to every Superset page served on that host
+# (template tail_js_custom_extra.html, included by superset/spa.html; empty in the image). One Superset serves several
+# hosts (ingress.extraHosts), so only the hosts listed here are tracked. The tag carries Talisman's nonce, and its
+# 'strict-dynamic' CSP then lets the loader add GTM/gtag. No usernames or emails are sent. [] = off (no mount, no CSP change).
+analytics:
+  loaders: []
+  #  - host: gabon-hcm.digit.org
+  #    src: https://central-instance-assets.s3.af-south-1.amazonaws.com/gabon/gabon_superset_gtm_ga4.json
+  # The image's own template folder (apache/superset: editable install in /app/superset)
+  templatePath: /app/superset/templates/tail_js_custom_extra.html
