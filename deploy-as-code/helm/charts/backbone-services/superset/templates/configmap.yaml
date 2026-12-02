@@ -298,12 +298,22 @@ data:
         print("Superset setup done")
   {{- if .Values.analytics.loaders }}
 
-  # Mounted over the image's empty templates/tail_js_custom_extra.html (analytics.templatePath): end of every page
+  # Mounted over the image's empty templates/tail_js_custom_extra.html (analytics.templatePath): end of every page.
+  # The host is checked in the browser (location.hostname): behind the prod ingress Flask's request.host is not the
+  # public host, so a server-side check never matched. The inline script carries Superset's CSP nonce; under
+  # 'strict-dynamic' the loader it adds is trusted too. Hosts not in analytics.loaders (e.g. Bauchi) load nothing.
   tail_js_custom_extra.html: |
     {% import "superset/macros.html" as macros %}
-    {{- range .Values.analytics.loaders }}
-    {% if request.host == {{ .host | quote }} %}
-    <script nonce="{{ "{{" }} macros.get_nonce() {{ "}}" }}" src={{ .src | quote }}></script>
-    {% endif %}
-    {{- end }}
+    <script nonce="{{ "{{" }} macros.get_nonce() {{ "}}" }}">
+      (function () {
+        var loaders = { {{- range .Values.analytics.loaders }}{{ .host | quote }}: {{ .src | quote }}, {{ end -}} };
+        var src = loaders[window.location.hostname];
+        if (!src || window.__supersetAnalyticsLoader) return;
+        window.__supersetAnalyticsLoader = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = src;
+        document.head.appendChild(s);
+      })();
+    </script>
   {{- end }}
