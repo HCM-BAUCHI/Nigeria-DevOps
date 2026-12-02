@@ -134,10 +134,17 @@ data:
         import superset.config as _defaults  # noqa: E402
     TALISMAN_CONFIG = _copy.deepcopy(_defaults.TALISMAN_CONFIG)
     _csp = TALISMAN_CONFIG["content_security_policy"]
-    _GA = ["https://www.googletagmanager.com", "https://*.google-analytics.com",
-           "https://*.analytics.google.com", "https://www.google.com"]
-    for _key in ("connect-src", "img-src"):
-        _csp[_key] = list(_csp.get(_key) or ["'self'"]) + _GA
+    # Hosts from Google's CSP guide (developers.google.com/tag-platform/security/guides/csp): "Google Analytics without
+    # any Ads features", plus Tag Manager Preview mode (tagmanager.google.com, gstatic, Google Fonts)
+    _ADD = {
+        "connect-src": ["https://www.googletagmanager.com", "https://*.google-analytics.com", "https://*.google.com"],
+        "img-src": ["https://www.googletagmanager.com", "https://*.google-analytics.com",
+                    "https://ssl.gstatic.com", "https://www.gstatic.com"],
+        "style-src": ["https://www.googletagmanager.com", "https://tagmanager.google.com", "https://fonts.googleapis.com"],
+        "font-src": ["https://fonts.gstatic.com", "data:"],
+    }
+    for _key, _hosts in _ADD.items():
+        _csp[_key] = list(_csp.get(_key) or ["'self'"]) + _hosts
     {{- end }}
 
   # Init container: prepares Superset before the web server starts. Every step is idempotent (runs on each start).
