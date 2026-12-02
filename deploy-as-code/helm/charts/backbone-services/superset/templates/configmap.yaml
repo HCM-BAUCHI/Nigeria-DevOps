@@ -191,6 +191,9 @@ data:
     {{- if .Values.lenspack.enabled }}
       4. Lenspack (lenspack.enabled): its two roles (no Superset permissions) and its own login, re-applied the same way.
     {{- end }}
+    {{- if .Values.scopedEditorRoles }}
+      5. the scoped editor roles (scopedEditorRoles): editing + SQL Lab on their listed existing connections only.
+    {{- end }}
     """
     import os
     from urllib.parse import quote
@@ -227,6 +230,30 @@ data:
     def read_only(pvm):
         name, view = pvm.permission.name, pvm.view_menu.name
         return name not in EDIT_PERMISSIONS and not (name == "can_write" and view in EDIT_VIEWS)
+    {{- if .Values.scopedEditorRoles }}
+
+
+    # Scoped editor roles (scopedEditorRoles): role name -> names of the existing connections it may use
+    SCOPED_EDITOR_ROLES = {
+    {{- $builtIn := list "Admin" "Alpha" "Gamma" "sql_lab" "Public" "HCM Viewer" .Values.lenspack.roles.user .Values.lenspack.roles.admin }}
+    {{- $seen := list }}
+    {{- range .Values.scopedEditorRoles }}
+    {{- $name := toString (required "scopedEditorRoles[].name" .name) }}
+    {{- if has $name $builtIn }}{{ fail (printf "scopedEditorRoles: %q is a built-in role" $name) }}{{ end }}
+    {{- if has $name $seen }}{{ fail (printf "scopedEditorRoles: %q is listed twice" $name) }}{{ end }}
+    {{- $seen = append $seen $name }}
+        {{ $name | quote }}: [{{ range $i, $c := .connections }}{{ if $i }}, {{ end }}{{ $c | quote }}{{ end }}],
+    {{- end }}
+    }
+    # Alpha + sql_lab permissions they leave out: global or per-object access (only their own connections are granted),
+    # import and upload (bundles can create connections)
+    SCOPED_LEAVE_OUT = {"all_datasource_access", "all_database_access", "all_query_access", "database_access",
+                        "catalog_access", "schema_access", "datasource_access", "can_import", "can_upload"}
+    # Whole views they leave out: shared across all users, so other people's annotation layers and CSS templates
+    # would show; also bulk import/export and user-registration management
+    SCOPED_LEAVE_OUT_VIEWS = {"ImportExportRestApi", "Annotation", "Annotation Layers", "CssTemplate", "CSS Templates",
+                              "UserRegistrationsRestAPI"}
+    {{- end }}
 
 
     app = create_app()
@@ -294,6 +321,27 @@ data:
                 if not check_password_hash(user.password, lenspack_password):
                     sm.reset_password(user.id, lenspack_password)
                     print(f"reset password of {LENSPACK_USER}")
+        {{- end }}
+        {{- if .Values.scopedEditorRoles }}
+
+        # Scoped editor roles: Alpha + sql_lab minus SCOPED_LEAVE_OUT*, plus database_access on their own connections
+        from superset.models.core import Database
+
+        editor_base = [p for p in {p.id: p for name in ("Alpha", "sql_lab") for p in sm.find_role(name).permissions}.values()
+                       if p.permission.name not in SCOPED_LEAVE_OUT and p.view_menu.name not in SCOPED_LEAVE_OUT_VIEWS]
+        for role_name, connection_names in SCOPED_EDITOR_ROLES.items():
+            if not connection_names:
+                print(f"WARNING: role {role_name} has no connections in scopedEditorRoles; left as it was")
+                continue
+            databases = db.session.query(Database).filter(Database.database_name.in_(connection_names)).all()
+            missing = set(connection_names) - {d.database_name for d in databases}
+            if missing:
+                print(f"WARNING: no database connection named {', '.join(sorted(missing))}; role {role_name} left as it was")
+                continue
+            role = sm.find_role(role_name) or sm.add_role(role_name)
+            role.permissions = editor_base + [sm.add_permission_view_menu("database_access", d.perm) for d in databases]
+            db.session.commit()
+            print(f"applied role {role_name} on {', '.join(connection_names)} ({len(role.permissions)} permissions)")
         {{- end }}
         print("Superset setup done")
   {{- if .Values.analytics.loaders }}

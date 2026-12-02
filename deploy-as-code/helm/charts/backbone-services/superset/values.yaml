@@ -96,6 +96,18 @@ clickhouse:
   username: reader
   database: hcm_ba              # default schema of the connection; the other hcm_* databases are selectable too
 
+# Scoped editor roles (empty: none). Each can build datasets, charts and dashboards and use SQL Lab, but only on its
+# listed existing database connections (made in the UI, Settings > Database Connections; this chart does not create
+# or change them). Each has Alpha's editing rights without Alpha's "all datasources / all databases" access, import,
+# upload, or the views shared by all users (annotation layers, CSS templates), so other connections and the
+# datasets, charts and dashboards on them stay hidden. The permission rules are in templates/configmap.yaml
+# (SCOPED_LEAVE_OUT*). Re-applied on every start (UI edits to these roles are reset). A role whose connection is
+# missing or empty is left as it was, with a WARNING. Give the roles to people in Settings > List Users.
+# An env file's superset.scopedEditorRoles replaces this whole list (lists are not merged): repeat these roles there.
+scopedEditorRoles:
+  - name: ng-central-superset-role
+    connections: []                     # TODO: exact name(s) of the existing managed ClickHouse connection
+
 config:
   rowLimit: 50000               # max rows a chart can fetch
   cacheTimeoutSeconds: 600      # chart results cached 10 min (the DAG refreshes every 15 min)
