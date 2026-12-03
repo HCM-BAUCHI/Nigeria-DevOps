@@ -187,10 +187,10 @@ health-expense-calculator:
     dbMigration:
       image:
         repository: "health-expense-calculator-db"
-        tag: nigeria-go-deep-3fa1c21
+        tag: gabon_calculator_bill_changes-dfd5608
   image:
     repository: egovio/health-expense-calculator
-    tag: nigeria-go-deep-3fa1c21
+    tag: gabon_calculator_bill_changes-dfd5608
   spring-kafka-consumer-group-id: "gabon-health-expense-calculator"
   namespace: gabon
   heap: "-Xmx256m -Xms256m"
