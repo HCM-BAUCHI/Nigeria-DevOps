@@ -18,7 +18,7 @@ workbench-ui:
   namespace: gabon
   image:
     repository: egovio/workbench-ui
-    tag: nigeria_mc_gabon-4262043
+    tag: borno-ProdUat_Build-v1-adc912a
   custom-js-injection: |
     sub_filter.conf: "
       sub_filter  '<head>' '<head>
@@ -41,10 +41,10 @@ excel-ingestion:
     dbMigration:
       image:
         repository: "excel-ingestion-db"
-        tag: nigeria-go-deep-2-0248b5f
+        tag: master-ekfrazo-bankaccnum-02-ed71492
   image:
     repository: egovio/excel-ingestion
-    tag: nigeria-go-deep-2-0248b5f
+    tag: master-ekfrazo-bankaccnum-02-ed71492
   namespace: gabon
   service:
     additionalAnnotations: |
@@ -87,10 +87,10 @@ project-factory:
     dbMigration:
       image:
         repository: "project-factory-db"
-        tag: nigeria-go-deep-2-bf6b8e3
+        tag: master-ekfrazo-bankaccnum-02-ed71492
   image:
     repository: egovio/project-factory
-    tag: nigeria-go-deep-2-bf6b8e3
+    tag: master-ekfrazo-bankaccnum-02-ed71492
   central-instance-enabled: false
   central-instance-build: true
   namespace: gabon
