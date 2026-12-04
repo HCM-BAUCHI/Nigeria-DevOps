@@ -299,7 +299,7 @@ airflow-trigger:
   initContainers:
     extraInitContainers: |
       - name: run-migration
-        image: bhanuprakashmegov/airflow-custom-trigger:central4
+        image: egovio/airflow-trigger-service:master-airflow-f400806
         command: [ "python", "migrate.py" ]
         env:
           - name: DB_HOST
@@ -325,10 +325,10 @@ airflow-trigger:
                 name: db
                 key: password
           - name: DB_SCHEMAS
-            value: "oy,ko,na,jg"
+            value: "si"
   image:
-    repository: "bhanuprakashmegov/airflow-custom-trigger"
-    tag: "central4"
+    repository: "egovio/airflow-trigger-service"
+    tag: "master-airflow-f400806"
   hpa:
     enabled: true
     minReplicas: 1
