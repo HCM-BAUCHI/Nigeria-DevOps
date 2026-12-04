@@ -173,3 +173,7 @@ env: |
   - name: TENANT_STATE_LEVEL_TENANT_ID_MAPPINGS
     value: {{ index .Values "tenant-state-level-tenant-id-mappings" | quote }}
   {{- end }}
+  {{- if hasKey .Values "bank-account-length-tenant-overrides" }}
+  - name: WORKER_BANK_ACCOUNT_LENGTH_TENANT_OVERRIDES
+    value: {{ index .Values "bank-account-length-tenant-overrides" | quote }}
+  {{- end }}
