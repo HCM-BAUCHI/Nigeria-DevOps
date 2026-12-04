@@ -62,6 +62,10 @@ musterroll-add-bank-account-details-enabled: "false"
 musterroll-update-attendance-register-review-status-enabled: "true"
 musterroll-workflow-enabled: "true"
 
+# Timezone used by the attendance report to split days and the morning/evening session
+# boundary. Empty = use egov-config "timezone". Set per environment (e.g. "Africa/Lagos").
+attendance-report-timezone: ""
+
 # Additional Container Envs
 env: |
   - name: SERVER_PORT
@@ -297,10 +301,14 @@ env: |
   - name: ATTENDANCE_REPORT_DATE_FORMAT
     value: dd/MM/yyyy
   - name: ATTENDANCE_REPORT_TIMEZONE
+  {{- if index .Values "attendance-report-timezone" }}
+    value: {{ index .Values "attendance-report-timezone" | quote }}
+  {{- else }}
     valueFrom:
       configMapKeyRef:
         name: egov-config
         key: timezone
+  {{- end }}
   - name: ATTENDANCE_REPORT_SESSION_BOUNDARY_TIME
     value: "12:00"
   - name: ATTENDANCE_REPORT_ALLOWED_SKILLS
