@@ -2418,10 +2418,10 @@ health-expense:
     dbMigration:
       image:
         repository: egovio/health-expense-db
-        tag: nigeria-go-deep-payments-expense-15b5a23
+        tag: payments-expense-bankAccNum-length-f245d2e
   image:
     repository: egovio/health-expense
-    tag: nigeria-go-deep-payments-expense-15b5a23
+    tag: payments-expense-bankAccNum-length-f245d2e
   central-instance-build: true
   central-instance-enabled: true
   schemaNameExclude: [ "chad", "bo", "abia", "ko", "ab", "namibia" ]
@@ -2431,6 +2431,7 @@ health-expense:
   java-args: ""
   business-workflow-status-map: "{'EXPENSE.WAGES':'false','EXPENSE.PURCHASE':'false','EXPENSE.SUPERVISION':'false','PAYMENTS.BILL':'true','PAYMENTS.BILLDETAILS':'true'}"
   expense-v2-periodic-billing-enabled: true
+  bank-account-length-tenant-overrides: "gabon:9"
   heap: "-Xmx512m -Xms256m"
   hpa:
     enabled: true

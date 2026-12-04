@@ -189,6 +189,10 @@ env: |
         key: egov-filestore
   - name: MTN_API_MOCK_ENABLED
     value: {{ index .Values "mtn-api-mock-enabled" | default "true" | quote }}
+  {{- if hasKey .Values "bank-account-length-tenant-overrides" }}
+  - name: EXPENSE_BANK_ACCOUNT_LENGTH_TENANT_OVERRIDES
+    value: {{ index .Values "bank-account-length-tenant-overrides" | quote }}
+  {{- end }}
   - name: TASK_SCHEDULER_BOOTSTRAP_TENANTS
     value: {{ index .Values "task-scheduler-bootstrap-tenants" | default "ba" | quote}}
   - name: REPORT_GENERATION_TRIGGER_TOPIC
