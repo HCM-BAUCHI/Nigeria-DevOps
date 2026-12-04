@@ -87,10 +87,10 @@ project-factory:
     dbMigration:
       image:
         repository: "project-factory-db"
-        tag: nigeria-go-deep-2-bf6b8e3
+        tag: master-ekfrazo-bankaccnum-02-ed71492
   image:
     repository: egovio/project-factory
-    tag: nigeria-go-deep-2-bf6b8e3
+    tag: master-ekfrazo-bankaccnum-02-ed71492
   central-instance-enabled: false
   central-instance-build: true
   namespace: gabon
