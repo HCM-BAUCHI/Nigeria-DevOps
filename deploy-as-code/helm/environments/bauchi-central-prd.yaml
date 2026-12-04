@@ -2386,6 +2386,8 @@ health-attendance:
 health-muster-roll:
   db-write-url: true
   namespace: egov
+  # Attendance report morning/evening split (12:00) must be in local time, not UTC (egov-config timezone)
+  attendance-report-timezone: "Africa/Lagos"
   initContainers:
     dbMigration:
       image:
