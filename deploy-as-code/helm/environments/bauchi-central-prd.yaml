@@ -2431,6 +2431,7 @@ health-expense:
   java-args: ""
   business-workflow-status-map: "{'EXPENSE.WAGES':'false','EXPENSE.PURCHASE':'false','EXPENSE.SUPERVISION':'false','PAYMENTS.BILL':'true','PAYMENTS.BILLDETAILS':'true'}"
   expense-v2-periodic-billing-enabled: true
+  bank-account-length-tenant-overrides: "gabon:9"
   heap: "-Xmx512m -Xms256m"
   hpa:
     enabled: true
