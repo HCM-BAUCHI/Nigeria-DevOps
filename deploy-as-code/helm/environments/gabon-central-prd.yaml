@@ -41,10 +41,10 @@ excel-ingestion:
     dbMigration:
       image:
         repository: "excel-ingestion-db"
-        tag: nigeria-go-deep-2-0248b5f
+        tag: master-ekfrazo-bankaccnum-02-ed71492
   image:
     repository: egovio/excel-ingestion
-    tag: nigeria-go-deep-2-0248b5f
+    tag: master-ekfrazo-bankaccnum-02-ed71492
   namespace: gabon
   service:
     additionalAnnotations: |
