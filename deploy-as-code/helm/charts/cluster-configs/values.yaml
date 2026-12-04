@@ -185,5 +185,6 @@ cluster-configs:
       name: lenspack-secrets
 
     airflow:
-      namespace: airflow
+      namespace: airflow                       # all airflow secrets
+      admin-credentials-namespace: [ egov ]    # only airflow-admin-credentials (airflow-trigger)
 
