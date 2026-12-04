@@ -10,8 +10,22 @@ superset chart's superset.applyEnvOverrides.
 {{- end -}}
 {{- end }}
 
-{{/* Lenspack's superset.yaml: the datasets and config values, plus what the chart decides (port, path, state) */}}
+{{/*
+Lenspack's superset.yaml: the config values, plus what the chart decides (port, path, state). With one pack, the
+datasets come from lenspack.datasets (required). With several (config.packs), each pack lists its own datasets, and
+Lenspack refuses a top-level list as well, so lenspack.datasets must be empty, and the top-level overlay keeps only panel.
+*/}}
 {{- define "lenspack.config" -}}
-{{- $required := dict "datasets" (required "lenspack.datasets: name the Superset datasets before enabling" (.Values.datasets | default nil)) "host" "0.0.0.0" "port" (int .Values.port) "publicPath" .Values.publicPath "state" "/data/superset-boards.json" "superset" (dict "url" .Values.supersetUrl "username" .Values.serviceUser) -}}
-{{- toYaml (mergeOverwrite (deepCopy (.Values.config | default dict)) $required) -}}
+{{- $config := deepCopy (.Values.config | default dict) -}}
+{{- $chart := dict "host" "0.0.0.0" "port" (int .Values.port) "publicPath" .Values.publicPath "state" "/data/superset-boards.json" "superset" (dict "url" .Values.supersetUrl "username" .Values.serviceUser) -}}
+{{- if $config.packs -}}
+{{- if .Values.datasets }}{{ fail "lenspack.datasets: with config.packs, list each pack's datasets under its packs entry, not here" }}{{ end -}}
+{{- /* each pack has its own overlay; the top level keeps only panel (the chart's default overlay would stop the start) */ -}}
+{{- $panel := (get ($config.overlay | default dict) "panel") -}}
+{{- $_ := unset $config "overlay" -}}
+{{- if $panel }}{{ $_ := set $config "overlay" (dict "panel" $panel) }}{{ end -}}
+{{- else -}}
+{{- $_ := set $chart "datasets" (required "lenspack.datasets: name the Superset datasets before enabling" (.Values.datasets | default nil)) -}}
+{{- end -}}
+{{- toYaml (mergeOverwrite $config $chart) -}}
 {{- end }}
