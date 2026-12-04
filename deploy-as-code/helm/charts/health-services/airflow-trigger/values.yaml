@@ -1,6 +1,6 @@
 global:
   hosts:
-    - bauchi-hcm.digit.org
+    - sierraleone-hcm.digit.org
     - oyo-hcm.digit.org
 
 # Common Labels
@@ -21,7 +21,7 @@ ingress:
 initContainers:
   extraInitContainers: |
     - name: run-migration
-      image: bhanuprakashmegov/airflow-custom-trigger:central3
+      image: egovio/airflow-trigger-service:master-airflow-f400806
       command: [ "python", "migrate.py" ]
       env:
         - name: DB_HOST
@@ -47,14 +47,14 @@ initContainers:
               name: db
               key: password
         - name: DB_SCHEMAS
-          value: "oy,ko,na,jg"
+          value: "public,si"
 
 httpPort: 8000
 
 # Container Configs
 image:
-  repository: "bhanuprakashmegov/airflow-custom-trigger"
-  tag: "central3"
+  repository: "egovio/airflow-trigger-service"
+  tag: "master-airflow-f400806"
 replicas: "1"
 healthChecks:
   enabled: true
@@ -108,3 +108,26 @@ env: |
         key: password
   - name: IS_CENTRAL_INSTANCE_ENABLED
     value: "true"
+  - name: EGOV_DASHBOARD_ANALYTICS_HOST
+    valueFrom:
+      configMapKeyRef:
+        name: egov-service-host
+        key: dashboard-analytics
+  - name: LOG_LEVEL
+    value: "INFO"
+  - name: REPORT_ESTIMATE_CHART_KEYS
+    value: '{"user_sync_status": "user_sync_status_estimate","spaq_approved_hf": "spaq_approved_hf_estimate","hf_stock_summary": "hf_stock_summary_estimate","smc_referral_report": "smc_referral_report_estimate","beneficiary_visit_list": "beneficiary_visit_list_estimate","daily_hf_summary_report": "daily_hf_summary_report_estimate","cumulative_daily_summary_form": "cumulative_daily_summary_form_estimate","cohort_report": "cohort_report_estimate"}'
+  - name: CUSTOM_REPORT_RETRY_COOLDOWN_SECONDS
+    value: "3600"
+  - name: CUSTOM_REPORT_RETRY_COOLDOWN_OVERRIDES
+    value: '{"beneficiary_visit_list": "NEVER","cohort_report": "NEVER"}'
+  - name: RETURN_FAILED_REPORTS
+    value: "false"
+
+resources: |
+  requests:
+    cpu: "100m"
+    memory: "256Mi"
+  limits:
+    cpu: "200m"
+    memory: "512Mi"
