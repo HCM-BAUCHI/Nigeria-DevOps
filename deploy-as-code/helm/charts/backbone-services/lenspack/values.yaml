@@ -13,7 +13,7 @@ enabled: false
 
 image:
   repository: ghcr.io/theflywheel/lenspack
-  tag: "910588f"
+  tag: "9a70e5a"
   pullPolicy: IfNotPresent
 
 port: 8795
@@ -30,10 +30,11 @@ modelKey: anthropic-api-key
 speechKey: openrouter-api-key   # optional; the mic also needs config.features.voice: true
 adminKeysKey: admin-api-keys   # optional; "name:scrypt$…" admin API keys (docs/access/admin-api.md)
 
-# Superset datasets the assistant may use. Required before enabling; rows go to the model provider.
+# Superset datasets the assistant may use, for a one-pack config. Required then; rows go to the model provider.
+# With several packs (config.packs), leave this empty: each pack lists its own datasets.
 datasets: []
 
-# The rest of Lenspack's config (keys, at the pinned version: github.com/theflywheel/lenspack/blob/910588fb4c50ac21b3bb64d560592c125843b0b9/docs/reference/config.md)
+# The rest of Lenspack's config (keys, at the pinned version: github.com/theflywheel/lenspack/blob/9a70e5af8476af0393ae55dd4f65353e5651118f/docs/reference/config.md)
 config:
   hostPolicy: superset          # each person sees only what Superset lets them see
   editPolicy: superset          # chat edits follow Superset's dashboard rights

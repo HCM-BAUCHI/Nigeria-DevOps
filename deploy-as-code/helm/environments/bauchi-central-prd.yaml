@@ -2836,21 +2836,13 @@ superset:
   clickhouse:
     enabled: false
 
-# Lenspack ("Ask HCM" on the Gabon ITN dashboard). Read by backbone-services/lenspack and backbone-services/superset.
+# Lenspack ("Ask HCM"): one pack per campaign dashboard, Gabon ITN (25), Kogi ITN (27), Bauchi SMC (28), Oyo SMC (29).
 # Setup notes: github.com/egovernments/innovations/blob/master/nl-dashboard/docs/gabon-pilot-config-notes.md
 lenspack:
   enabled: true             # turns both charts on or off; add the secrets before this syncs
   image:
-    tag: "910588f"           # the Lenspack server; changing only this restarts only the server
+    tag: "9a70e5a"           # the Lenspack server; changing only this restarts only the server
   pluginTag: "3d0bc57"       # Superset's copy of the plugin; change it only when the plugin changes (restarts Superset)
-  datasets:                 # schema analytics on the "ClickHouse" connection; not itn_gab_codes (one row per net code)
-    - analytics.itn_gab_area
-    - analytics.itn_gab_sync_hourly
-    - analytics.itn_gab_bales
-    - analytics.itn_gab_task_points
-    - analytics.itn_gab_reg_points
-    - analytics.itn_gab_complaints
-    - analytics.itn_gab_refresh
   extraEnv:
     - name: LENSPACK_LLM_PROVIDERS        # Claude Haiku only
       value: '[{"name":"claude-haiku-5-5","kind":"anthropic","model":"claude-haiku-5-5"}]'
@@ -2862,20 +2854,11 @@ lenspack:
       value: superset-role,granted
     - name: LENSPACK_ADMIN_SURFACE        # every settings and usage page inside Superset's own AI assistant page
       value: superset
-    - name: LENSPACK_DASHBOARD_SCOPE      # the assistant only on the dashboards listed below; no Ask button elsewhere
+    - name: LENSPACK_DASHBOARD_SCOPE      # the assistant only on the dashboards the packs list; no Ask button elsewhere
       value: listed
-    - name: LENSPACK_DASHBOARDS           # the Gabon ITN dashboard
-      value: "25"
   config:
     auth:
       users: ["Lenspack user"]            # held by nobody at launch: only the owner sees the Ask button
-    scope:                                # every answer is about this campaign (itn_gab_refresh has no campaign column)
-      - { entity: activity, dimension: campaign_number, op: eq, value: CMP-2026-11-20-000750 }
-      - { entity: sync, dimension: campaign_number, op: eq, value: CMP-2026-11-20-000750 }
-      - { entity: bale, dimension: campaign_number, op: eq, value: CMP-2026-11-20-000750 }
-      - { entity: task_point, dimension: campaign_number, op: eq, value: CMP-2026-11-20-000750 }
-      - { entity: reg_point, dimension: campaign_number, op: eq, value: CMP-2026-11-20-000750 }
-      - { entity: complaint, dimension: campaign_number, op: eq, value: CMP-2026-11-20-000750 }
     language: { default: fr, board: fr, offer: [en, fr, pt] }   # the chat menu offers English, French, Portuguese
     brand:
       name: HCM Assistant
@@ -2886,127 +2869,774 @@ lenspack:
     features:
       cache: false              # saved answers keep the words of questions
       voice: true               # the mic (English, French, Portuguese); needs openrouter-api-key in lenspack-secrets. Recordings aren't kept
-      # boardEdits: false       # uncomment for questions only (no dashboard edits through the chat)
-    overlay:
-      pack: itn_gabon
-      timeZone: UTC             # sync times are UTC hours
-      entities:
-        itn_gab_area: activity
-        itn_gab_sync_hourly: sync
-        itn_gab_bales: bale
-        itn_gab_task_points: task_point
-        itn_gab_reg_points: reg_point
-        itn_gab_complaints: complaint
-        itn_gab_refresh: refresh
-      description: >-
-        Campagne MILDA (ITN) au Gabon, données HCM : ménages visités, servis et dénombrés, population, MILDA
-        distribuées, cibles du microplan, stock et balles, utilisateurs créés et synchronisés, plaintes, heure
-        d'actualisation des données.
-      instructions: >-
-        Campagne de distribution de MILDA (moustiquaires imprégnées, ITN) au Gabon. Données de l'application de
-        terrain HCM. La campagne (bednet_november_2026_prod, CMP-2026-11-20-000750) est fixée par le déploiement :
-        toutes les réponses portent sur elle seule. Ce n'est pas un filtre du tableau de bord ; ne le présente pas comme
-        un filtre à vérifier ou à retirer. Le filtre UserName du tableau de bord n'est pas utilisé par l'assistant.
-        Zones : Région sanitaire > Département sanitaire > Formation sanitaire. Deux modes de distribution,
-        reconnaissables au rôle : SPP (DISTRIBUTOR_REGISTRAR, dénombrement et distribution ensemble) et SFD (REGISTRAR
-        dénombre, puis DISTRIBUTOR distribue). Pour les dates, préférer event_date (une date) à task_date (du texte).
-        Coverage, percentages, stock available (stock_in - stock_dispatched) and average closing time
-        (hours_to_close_total / complaints_closed) are computed from the base measures: never add or average
-        percentages. Targets, stock and users carry no date: a date filter removes them, so do not filter them by
-        date. users_* and active_users are distinct counts: never add them across groups or hours. Stock figures add
-        every level (a transfer is logged when sent and when received): say so. Days and hours are UTC (Libreville is
-        UTC+1). The value "(not set)" in a zone column means the place was not filled in. Les noms d'utilisateur
-        (user_name) sont des codes de connexion, pas des noms de personnes : on peut les citer et ventiler par
-        utilisateur. Aucune autre donnée personnelle dans les réponses.
-      exclude:                  # never used: household ids, coordinates, net codes, complaint ids
-        columns: [household_id, latitude, longitude, task_latitude, task_longitude, code, complaint_id]
-      # amounts and technical columns (user_name is a login code, so it stays)
-      notDimensions: [country, campaign_name, src, staff_src, nets, nets_success, people, people_success, codes_scanned,
-                      manual_codes, hh_reg, tasks, tasks_success, pop_reg, tgt_hh, tgt_pop, tgt_net, stk_received,
-                      stk_returned, stk_dispatched, stk_in, records, bales_quantity, actual_bale_scans,
-                      manual_bale_scans, hours_to_close]
-      measures:
-        - { dataset: itn_gab_area, name: households_visited, agg: sum, column: tasks, label: { en: Households visited, fr: Ménages visités }, hint: "Visites de ménages (tâches de distribution), servis ou non." }
-        - { dataset: itn_gab_area, name: households_served, agg: sum, column: tasks_success, label: { en: Households served, fr: Ménages servis }, hint: "Visites terminées par ADMINISTRATION_SUCCESS (MILDA remises)." }
-        - { dataset: itn_gab_area, name: households_registered, agg: sum, column: hh_reg, label: { en: Households registered, fr: Ménages dénombrés }, hint: "Ménages enregistrés (dénombrement)." }
-        - { dataset: itn_gab_area, name: population_registered, agg: sum, column: pop_reg, label: { en: Population registered, fr: Population dénombrée }, hint: "Membres des ménages enregistrés." }
-        - { dataset: itn_gab_area, name: population_covered, agg: sum, column: people, label: { en: Population covered, fr: Population couverte }, hint: "Membres des ménages visités, toutes issues confondues." }
-        - { dataset: itn_gab_area, name: population_covered_served, agg: sum, column: people_success, label: { en: Population of served households, fr: Population des ménages servis } }
-        - { dataset: itn_gab_area, name: nets_distributed, agg: sum, column: nets, label: { en: Nets distributed, fr: MILDA distribuées }, hint: "Quantité de MILDA sur les visites, toutes issues." }
-        - { dataset: itn_gab_area, name: nets_distributed_served, agg: sum, column: nets_success, label: { en: Nets distributed (served households), fr: MILDA distribuées (ménages servis) } }
-        - { dataset: itn_gab_area, name: net_codes_scanned, agg: sum, column: codes_scanned, label: { en: Net codes scanned, fr: Codes MILDA scannés } }
-        - { dataset: itn_gab_area, name: net_codes_manual, agg: sum, column: manual_codes, label: { en: Net codes typed by hand, fr: Codes MILDA saisis manuellement } }
-        - { dataset: itn_gab_area, name: target_households, agg: sum, column: tgt_hh, label: { en: Target households, fr: Ménages cibles }, hint: "Cible HOUSEHOLD du microplan. Pas de date : ne pas filtrer par date." }
-        - { dataset: itn_gab_area, name: target_population, agg: sum, column: tgt_pop, label: { en: Target population, fr: Population cible }, hint: "Cible INDIVIDUAL du microplan. Pas de date." }
-        - { dataset: itn_gab_area, name: target_nets, agg: sum, column: tgt_net, label: { en: Nets to distribute, fr: MILDA à distribuer }, hint: "Cible PRODUCT du microplan. Pas de date." }
-        - { dataset: itn_gab_area, name: stock_received, agg: sum, column: stk_received, label: { en: Stock received, fr: Stock reçu }, hint: "MILDA reçues (RECEIVED), tous niveaux confondus. Pas de date." }
-        - { dataset: itn_gab_area, name: stock_returned, agg: sum, column: stk_returned, label: { en: Returns received, fr: Retours reçus }, hint: "MILDA reçues en retour (RETURNED). Pas de date." }
-        - { dataset: itn_gab_area, name: stock_dispatched, agg: sum, column: stk_dispatched, label: { en: Stock dispatched, fr: Stock expédié }, hint: "MILDA expédiées (DISPATCHED). Pas de date." }
-        - { dataset: itn_gab_area, name: stock_in, agg: sum, column: stk_in, label: { en: Stock in (received + returns), fr: Entrées de stock (reçu + retours) }, hint: "Stock disponible = entrées - expédiées. Pas de date." }
-        - { dataset: itn_gab_area, name: users_created, agg: count_distinct, column: user_name, where: [{ column: staff_src, op: eq, value: CREATED }], label: { en: Users created, fr: Utilisateurs créés }, hint: "Comptes distincts créés pour la campagne. Pas de date. Nombre distinct : ne pas additionner." }
-        - { dataset: itn_gab_area, name: users_synced, agg: count_distinct, column: user_name, where: [{ column: staff_src, op: eq, value: SYNCED }], label: { en: Users who synced, fr: Utilisateurs ayant synchronisé }, hint: "Comptes distincts ayant synchronisé au moins un enregistrement. Pas de date. Nombre distinct." }
-        - { dataset: itn_gab_area, name: users_with_stock_records, agg: count_distinct, column: user_name, where: [{ column: src, op: eq, value: STOCK }], label: { en: Users with stock records, fr: Utilisateurs avec mouvements de stock }, hint: "Nombre distinct." }
-        - { dataset: itn_gab_sync_hourly, name: records_synced, agg: sum, column: records, label: { en: Records synced, fr: Enregistrements synchronisés }, hint: "Enregistrements synchronisés dans l'heure (UTC)." }
-        - { dataset: itn_gab_sync_hourly, name: active_users, agg: count_distinct, column: user_name, label: { en: Active users, fr: Utilisateurs actifs }, hint: "Comptes distincts ayant synchronisé dans la période. Ne pas additionner les heures." }
-        - { dataset: itn_gab_bales, name: bales_expected, agg: sum, column: bales_quantity, label: { en: Bales expected, fr: Balles attendues } }
-        - { dataset: itn_gab_bales, name: bales_scanned, agg: sum, column: actual_bale_scans, label: { en: Bales scanned, fr: Balles scannées } }
-        - { dataset: itn_gab_bales, name: bales_manual, agg: sum, column: manual_bale_scans, label: { en: Bales typed by hand, fr: Balles saisies manuellement } }
-        - { dataset: itn_gab_complaints, name: complaints_closed, agg: count, where: [{ column: hours_to_close, op: exists }], label: { en: Complaints closed, fr: Plaintes clôturées }, hint: "Plaintes RESOLVED ou REJECTED avec une durée de traitement." }
-        - { dataset: itn_gab_complaints, name: hours_to_close_total, agg: sum, column: hours_to_close, label: { en: Hours to close (total), fr: Heures de traitement (total) }, hint: "Durée moyenne = total / plaintes clôturées (calcul Lenspack)." }
-        - { dataset: itn_gab_refresh, name: data_refreshed_at, agg: max, column: data_refreshed, label: { en: Data refreshed at (UTC), fr: Données actualisées le (UTC) }, hint: "Dernière actualisation des données (heure UTC ; Libreville = UTC+1). Ce n'est pas l'heure du dernier enregistrement reçu." }
-      hierarchies:
-        zone: [region, department, health_facility]
-      labels:
-        campaign_number: { en: Campaign number, fr: Numéro de campagne }
-        region: { en: Health region, fr: Région sanitaire }
-        department: { en: Health department, fr: Département sanitaire }
-        health_facility: { en: Health facility, fr: Formation sanitaire }
-        facility_name: { en: Storage point, fr: Point de stockage }
-        role: { en: Role, fr: Rôle }
-        phase: { en: Phase, fr: Phase }
-        user_name: { en: User name, fr: Nom d'utilisateur }
-        event_date: { en: Date, fr: Date }
-        task_date: { en: Date (text), fr: Date (texte) }
-        synced_hour: { en: Hour (UTC), fr: Heure (UTC) }
-        complaint_type: { en: Complaint type, fr: Type de plainte }
-        complaint_status: { en: Complaint status, fr: Statut de la plainte }
-        open_age: { en: Open for, fr: Ouverte depuis }
-        activity_count: { en: Summary rows (not records), fr: Lignes du résumé (pas un nombre d'enregistrements) }
-        sync_count: { en: Summary rows (not records), fr: Lignes du résumé (pas un nombre d'enregistrements) }
-        bale_count: { en: Summary rows (not records), fr: Lignes du résumé (pas un nombre d'enregistrements) }
-        refresh_count: { en: Summary rows (not records), fr: Lignes du résumé (pas un nombre d'enregistrements) }
-        task_point_count: { en: Household visits with a location, fr: Visites de ménages géolocalisées }
-        reg_point_count: { en: Registrations with a location, fr: Dénombrements géolocalisés }
-        complaint_count: { en: Complaints, fr: Plaintes }
-      hints:
-        activity_count: Counts summary rows, not records. Do not use.
-        sync_count: Counts summary rows, not records. Do not use.
-        bale_count: Counts summary rows, not records. Do not use.
-        refresh_count: Counts summary rows, not records. Do not use.
-        complaint_count: Plaintes enregistrées (une ligne par plainte).
-        phase: >-
-          "Phase N" = un tour de distribution ; "No phase" = en dehors d'un tour. Vide sur les lignes d'utilisateurs,
-          de stock et de cibles.
-        role: >-
-          Codes de rôle, à traduire en français : DISTRIBUTOR_REGISTRAR = distributeur-dénombreur (SPP),
-          REGISTRAR = dénombreur, DISTRIBUTOR = distributeur, WAREHOUSE_MANAGER = magasinier, SUPERVISOR = superviseur.
-        complaint_type: >-
-          Codes de type de plainte en anglais : les traduire en français dans les réponses (par exemple
-          NotEnoughStock = stock insuffisant, SyncNotWorking = synchronisation impossible).
-        task_date: Date en texte ; préférer event_date.
-      examples:
-        - question: { fr: "Combien de MILDA ont été distribuées par département sanitaire ?", en: "Nets distributed by health department" }
-          query: { kind: breakdown, dimension: department, measure: nets_distributed, sort: desc }
-        - question: { fr: "MILDA distribuées par jour", en: "Nets distributed per day" }
-          query: { kind: series, measure: nets_distributed, grain: day }
-        - question: { fr: "Ménages servis et ménages cibles par région", en: "Households served and target households by region" }
-          query: { kind: breakdown, dimension: region, measure: households_served, measures: [target_households] }
-        - question: { fr: "Combien d'utilisateurs ont été créés et combien ont synchronisé, par rôle ?", en: "Users created and synced, by role" }
-          query: { kind: breakdown, dimension: role, measure: users_created, measures: [users_synced] }
-        - question: { fr: "Répartition des plaintes par type et statut", en: "Complaints by type and status" }
-          query: { kind: breakdown, dimension: complaint_type, measure: complaint_count, split: complaint_status }
-        - question: { fr: "Les données sont à jour jusqu'à quelle heure ?", en: "How fresh is the data?" }
-          query: { kind: value, measure: data_refreshed_at }
+      personalDashboards: false # no own copies of dashboards through the chat
+      # boardEdits: false       # uncomment for questions only for everyone, Superset Admins included
+    editScope: own              # chat edits only on a person's own copies (none, with personalDashboards off), so everyone
+                                # but Superset Admins only asks questions; Superset dashboard owners included
+    # One pack per campaign. The dashboard a question is asked on picks the pack: its words, datasets and scope.
+    # Gabon's pack is the one-pack config this block had before, unchanged. The Nigerian packs read eGov's datasets
+    # hcm_historical.ng_<state>_* on the "ClickHouse-2" connection, which have the state and campaign in their SQL;
+    # Bauchi and Oyo share their words through the smc template. Payment, proof-of-work, map and coordinate datasets
+    # are left out. Superset's own dashboard and dataset rights still apply to every pack (hostPolicy: superset).
+    templates:
+      smc:
+        timeZone: UTC
+        instructions: 'Seasonal Malaria Chemoprevention (SMC) campaign in one Nigerian state, from the HCM field app. The state
+          and the campaign are fixed by the datasets: every answer is about that campaign only. It is not a dashboard filter;
+          do not present it as one to check or remove. Children aged 3 to 59 months get SPAQ in monthly cycles (cycle = the cycle
+          number): SPAQ 1 for 3 to 11 months, SPAQ 2 for 12 to 59 months. "Children administered" counts a successful first dose
+          (day 1) of a cycle; doses_administered_all counts every successful dose. Vitamin A (VAS): blue capsule for 6 to 11 months,
+          red for 12 to 59 months. Coverage = children_administered / target_children (3-11 and 12-59 month versions likewise);
+          SPAQ use against target = spaq_used / target_spaq; registration = households_registered / target_households. Places:
+          State > LGA > Ward > Health facility. The value "(not set)" in a place column means the place was not filled in. Rates,
+          percentages, coverage and averages are computed from the base measures: never add or average percentages. users_*, active_users
+          and attendance counts are distinct counts: never add them across groups, days or hours. Targets, plans and stock carry
+          no real date (and no cycle): a date or cycle filter removes or distorts them, so ask for them without one. Stock figures
+          add every level (a transfer is logged where it is sent and where it is received): say so when you give a stock total.
+          Sync hours are UTC (Nigeria is UTC+1). User names are login accounts: count them, but never list or break down by individual
+          person, and give no personal data in answers.'
+        measures:
+        - {dataset: area, name: households_registered, agg: sum, column: hh_reg, label: Households registered}
+        - {dataset: area, name: households_no_consent, agg: sum, column: hh_consent_no, label: Households without caregiver consent}
+        - {dataset: area, name: households_over_20_members, agg: sum, column: hh_big, label: Households with more than 20 members}
+        - {dataset: area, name: children_administered, agg: sum, column: adm, label: Children administered SPAQ, hint: Successful
+            first dose (day 1) of a cycle; vitamin A visits not included.}
+        - {dataset: area, name: children_administered_3_11m, agg: sum, column: adm_3_11, label: Children administered SPAQ (3-11
+            months)}
+        - {dataset: area, name: children_administered_12_59m, agg: sum, column: adm_12_59, label: Children administered SPAQ (12-59
+            months)}
+        - {dataset: area, name: children_administered_male, agg: sum, column: male, label: Boys administered SPAQ}
+        - {dataset: area, name: children_administered_female, agg: sum, column: female, label: Girls administered SPAQ}
+        - {dataset: area, name: doses_administered_all, agg: sum, column: adm_any, label: SPAQ doses administered (all days)}
+        - {dataset: area, name: child_visits, agg: sum, column: visits, label: Child visits, hint: 'Every SPAQ visit to a child,
+            whatever the outcome.'}
+        - {dataset: area, name: spaq_used, agg: sum, column: drug, label: SPAQ blisters used (day 1)}
+        - {dataset: area, name: spaq1_used, agg: sum, column: drug_s1, label: SPAQ 1 blisters used (day 1)}
+        - {dataset: area, name: spaq2_used, agg: sum, column: drug_s2, label: SPAQ 2 blisters used (day 1)}
+        - {dataset: area, name: redoses_spaq1, agg: sum, column: redose_1, label: Redoses (SPAQ 1)}
+        - {dataset: area, name: redoses_spaq2, agg: sum, column: redose_2, label: Redoses (SPAQ 2)}
+        - {dataset: area, name: vas_administered, agg: sum, column: vas_adm, label: Vitamin A given}
+        - {dataset: area, name: vas_blue, agg: sum, column: vas_blue, label: Vitamin A given (blue, 6-11 months): null}
+        - {dataset: area, name: vas_red, agg: sum, column: vas_red, label: Vitamin A given (red, 12-59 months): null}
+        - {dataset: area, name: children_refused, agg: sum, column: refused, label: Children refused}
+        - {dataset: area, name: children_died, agg: sum, column: died, label: Children reported died}
+        - {dataset: area, name: children_migrated, agg: sum, column: migrated, label: Children migrated}
+        - {dataset: area, name: children_absent, agg: sum, column: absent, label: Children absent}
+        - {dataset: area, name: children_ineligible, agg: sum, column: ineligible, label: Children ineligible}
+        - {dataset: area, name: target_children, agg: sum, column: tgt_ind, label: Target children (3-59 months), hint: Microplan
+            target. No date or cycle.}
+        - {dataset: area, name: target_3_11m, agg: sum, column: tgt_3_11, label: Target children (3-11 months)}
+        - {dataset: area, name: target_12_59m, agg: sum, column: tgt_12_59, label: Target children (12-59 months)}
+        - {dataset: area, name: target_spaq, agg: sum, column: tgt_prod, label: Target SPAQ blisters}
+        - {dataset: area, name: target_households, agg: sum, column: tgt_hh, label: Target households}
+        - {dataset: area, name: target_vas_blue, agg: sum, column: tgt_vas_blue, label: Target vitamin A (blue)}
+        - {dataset: area, name: target_vas_red, agg: sum, column: tgt_vas_red, label: Target vitamin A (red)}
+        - {dataset: area, name: plan_children_per_day, agg: sum, column: plan_ind, label: Planned children per day, hint: The
+            microplan's daily target spread over the campaign days; by date it gives the plan for each day.}
+        - {dataset: area, name: plan_spaq_per_day, agg: sum, column: plan_prod, label: Planned SPAQ blisters per day}
+        - {dataset: area, name: stock_received, agg: sum, column: stock_rcv, label: Stock received, hint: No date. Every level
+            added.}
+        - {dataset: area, name: stock_dispatched, agg: sum, column: stock_disp, label: Stock issued or returned (not rejected)}
+        - {dataset: area, name: stock_lost, agg: sum, column: stock_loss, label: Stock lost (LESS entries)}
+        - {dataset: area, name: stock_excess, agg: sum, column: stock_excess, label: Stock excess (EXCESS entries)}
+        - {dataset: area, name: stock_central_accepted, agg: sum, column: st_cs_acc, label: Issued by the central store and accepted}
+        - {dataset: area, name: stock_state_to_hf_issued, agg: sum, column: st_sh_gross, label: Issued from state stores to health
+            facilities}
+        - {dataset: area, name: stock_state_to_hf_accepted, agg: sum, column: st_sh_acc, label: Issued from state stores to health
+            facilities and accepted}
+        - {dataset: area, name: stock_state_to_hf_rejected, agg: sum, column: st_sh_rej, label: Issued from state stores to health
+            facilities and rejected}
+        - {dataset: area, name: stock_hf_to_staff_issued, agg: sum, column: st_hc_gross, label: Issued from health facilities
+            to field staff}
+        - {dataset: area, name: stock_hf_to_staff_accepted, agg: sum, column: st_hc_acc, label: Issued to field staff and accepted}
+        - {dataset: area, name: stock_hf_to_staff_rejected, agg: sum, column: st_hc_rej, label: Issued to field staff and rejected}
+        - {dataset: area, name: stock_hf_returns, agg: sum, column: st_hr_gross, label: Returns from health facilities}
+        - {dataset: area, name: stock_staff_returns, agg: sum, column: st_cr_gross, label: Returns from field staff}
+        - {dataset: tasks_by_user, name: task_records, agg: sum, column: task_rows, label: SPAQ task records, hint: 'Delivery
+            records by outcome (administration_status), dose, product and flow.'}
+        - {dataset: tasks_by_user, name: task_quantity, agg: sum, column: quantity, label: Quantity on task records}
+        - {dataset: tasks_by_user, name: users_with_tasks, agg: count_distinct, column: user_name, label: Users with SPAQ tasks,
+          hint: 'A distinct count: never add. Records per user = task_records / users_with_tasks.'}
+        - {dataset: sync_hourly, name: records_synced, agg: sum, column: records, label: Records synced}
+        - {dataset: sync_hourly, name: active_users, agg: count_distinct, column: user_name, label: Active users, hint: Distinct
+            accounts that synced in the period. Never add hours.}
+        - {dataset: stock, name: stock_quantity, agg: sum, column: quantity, label: Stock quantity (transactions), hint: 'Quantity
+            on stock transactions; filter by stock_entry_type, stock_status and the two levels. Every level added.'}
+        - {dataset: stock, name: stock_transactions, agg: sum, column: transactions, label: Stock transactions}
+        - {dataset: attendance_log, name: attendees_present, agg: count_distinct, column: individual_id, where: [{column: log_type,
+              op: eq, value: ENTRY}, {column: log_status, op: eq, value: ACTIVE}], label: Staff marked present, hint: 'Distinct
+            people with an active entry in an attendance register. A distinct count: never add across days.'}
+        - {dataset: attendance_log, name: attendees_present_signed, agg: count_distinct, column: individual_id, where: [{column: log_type,
+              op: eq, value: ENTRY}, {column: log_status, op: eq, value: ACTIVE}, {column: has_signature, op: eq, value: 1}],
+          label: Staff marked present with a signature}
+        - {dataset: attendance_log, name: attendees_marked_inactive, agg: count_distinct, column: individual_id, where: [{column: log_type,
+              op: eq, value: ENTRY}, {column: log_status, op: eq, value: INACTIVE}], label: Staff entries marked inactive}
+        - {dataset: attendance_log, name: registers_with_attendance, agg: count_distinct, column: register_id, where: [{column: log_type,
+              op: eq, value: ENTRY}, {column: log_status, op: eq, value: ACTIVE}], label: Registers with attendance}
+        - {dataset: attendance_registers, name: attendance_registers, agg: count, label: Attendance registers}
+        - {dataset: attendance_registers, name: register_attendees, agg: sum, column: attendees, label: People enrolled in registers}
+        - {dataset: attendance_registers, name: register_staff, agg: sum, column: staffs, label: Staff assigned to registers}
+        - {dataset: flw_presence, name: field_staff_present, agg: count_distinct, column: individual_id, label: Field staff present}
+        - {dataset: flw_presence, name: field_staff_expected, agg: sum, column: staff, label: Field staff expected}
+        - {dataset: checklists, name: checklists_submitted, agg: sum, column: checklists, label: Supervision checklists submitted}
+        - {dataset: checklist_outcome, name: checklist_answers, agg: sum, column: checklists, label: Checklist answers, hint: 'Answers
+            by checklist, question (attribute_code) and value.'}
+        - {dataset: adverse_events, name: adverse_events, agg: sum, column: events, label: Adverse events}
+        - {dataset: hf_referrals, name: hf_referrals, agg: sum, column: referrals, label: Referrals to health facilities, hint: By
+            symptom and flow.}
+        - {dataset: referral_summary, name: children_referred, agg: sum, column: referred_children, label: Children referred}
+        - {dataset: referral_summary, name: hf_referrals_received, agg: sum, column: hf_referrals, label: Referrals recorded at
+            health facilities}
+        - {dataset: malaria, name: malaria_positive, agg: sum, column: positive, label: Malaria tests positive}
+        - {dataset: malaria, name: malaria_tested_referrals, agg: sum, column: referrals, label: Referred children tested for
+            malaria, hint: Positivity = malaria_positive / malaria_tested_referrals.}
+        - {dataset: members, name: household_members, agg: sum, column: members, label: Household members registered}
+        - {dataset: members, name: household_members_eligible, agg: sum, column: members, where: [{column: is_ineligible, op: eq,
+              value: 0}], label: Eligible household members}
+        - {dataset: device_switch, name: device_switches, agg: sum, column: switches, label: Device switches, hint: 'Times a field
+            account was used on another device, by reason.'}
+        - {dataset: users, name: users_created, agg: count_distinct, column: user_name, where: [{column: src, op: eq, value: CREATED}],
+          label: Users created, hint: 'Distinct accounts created for the campaign. No date. A distinct count: never add.'}
+        - {dataset: users, name: users_synced, agg: count_distinct, column: user_name, where: [{column: src, op: eq, value: SYNCED}],
+          label: Users who synced, hint: 'Distinct accounts that synced at least one record. A distinct count: never add.'}
+        - {dataset: activity, name: users_listed, agg: count, label: Field users (last sync list), hint: One row per field account
+            with its last sync hour.}
+        - {dataset: activity, name: users_active_last_3h, agg: sum, column: active_last_3h, label: Users active in the last 3
+            hours}
+        - {dataset: activity, name: records_synced_total, agg: sum, column: records_total, label: Records synced (all time)}
+        - {dataset: activity, name: records_synced_last_3h, agg: sum, column: records_last_3h, label: Records synced in the last
+            3 hours}
+        - {dataset: complaints, name: complaints, agg: sum, column: complaints, label: Complaints}
+        - {dataset: resolution, name: complaints_resolved, agg: sum, column: resolved, label: Complaints resolved}
+        - {dataset: resolution, name: resolution_hours_total, agg: sum, column: resolution_hours, label: Hours to resolve (total),
+          hint: Average time to resolve = this total / complaints_resolved (Lenspack computes it).}
+        - {dataset: open_ageing, name: complaints_open, agg: sum, column: open_complaints, label: Open complaints, hint: 'Complaints
+            still open now, by how long they have been open (age_bucket). No date.'}
+        labels:
+          state: State
+          lga: LGA
+          ward: Ward
+          facility: Health facility
+          event_date: Date
+          role: Role
+          user_name: User name
+          complaint_type: Complaint type
+          complaint_status: Complaint status
+          age_bucket: Open for
+          synced_hour: Hour (UTC)
+          last_synced_hour: Last sync (UTC hour)
+          product_name: Product
+          facility_name: Storage point
+          facility_type: Storage level
+          transacting_facility_name: Other storage point
+          transacting_facility_type: Other storage level
+          stock_entry_type: Stock entry type
+          stock_status: Stock status
+          cycle: Cycle
+          administration_status: Outcome
+          delivered_to: Delivered to
+          dose_index: Dose (day)
+          task_type: Task type
+          flow: Flow
+          session_type: Session
+          log_type: Entry or exit
+          log_status: Entry status
+          register_name: Register
+          status: Status
+          checklist_name: Checklist
+          supervisor_level: Supervisor level
+          attribute_code: Question
+          value: Answer
+          event_kind: Adverse event
+          symptom: Symptom
+          switch_reason: Switch reason
+        hints:
+          area_count: Counts rows of a summary, not records. Do not use.
+          adverse_events_count: Counts rows of a summary, not records. Do not use.
+          attendance_log_count: Counts rows of a summary, not records. Do not use.
+          checklists_count: Counts rows of a summary, not records. Do not use.
+          checklist_outcome_count: Counts rows of a summary, not records. Do not use.
+          complaints_count: Counts rows of a summary, not records. Do not use.
+          resolution_count: Counts rows of a summary, not records. Do not use.
+          open_ageing_count: Counts rows of a summary, not records. Do not use.
+          device_switch_count: Counts rows of a summary, not records. Do not use.
+          flw_presence_count: Counts rows of a summary, not records. Do not use.
+          hf_referrals_count: Counts rows of a summary, not records. Do not use.
+          malaria_count: Counts rows of a summary, not records. Do not use.
+          members_count: Counts rows of a summary, not records. Do not use.
+          referral_summary_count: Counts rows of a summary, not records. Do not use.
+          stock_count: Counts rows of a summary, not records. Do not use.
+          sync_hourly_count: Counts rows of a summary, not records. Do not use.
+          tasks_by_user_count: Counts rows of a summary, not records. Do not use.
+          users_count: Counts rows of a summary, not records. Do not use.
+          administration_status: 'Codes: ADMINISTRATION_SUCCESS = given, BENEFICIARY_REFUSED, BENEFICIARY_ABSENT, BENEFICIARY_MIGRATED,
+            BENEFICIARY_DIED, INELIGIBLE.'
+          cycle: SMC cycle number. 0 on targets, plans and stock rows, which have no cycle.
+          symptom: 'Codes: SICK, FEVER, SICK,FEVER; DRUG_SE, DRUG_SE_PC, DRUG_SE_CC = side effects of the drug.'
+        hierarchies:
+          zone:
+          - state
+          - lga
+          - ward
+          - facility
+        exclude:
+          columns:
+          - name_of_user
+        examples:
+        - {question: Children administered SPAQ by LGA, query: {kind: breakdown, dimension: lga, measure: children_administered,
+            sort: desc}}
+        - {question: Children administered and target children by LGA, query: {kind: breakdown, dimension: lga, measure: children_administered,
+            measures: [target_children]}}
+        - {question: Children administered per day, query: {kind: series, measure: children_administered, grain: day}}
+        - {question: 'Why were children not given SPAQ?', query: {kind: breakdown, dimension: administration_status, measure: task_records,
+            sort: desc}}
+        - {question: 'Users created and users who synced, by role', query: {kind: breakdown, dimension: role, measure: users_created,
+            measures: [users_synced]}}
+        - {question: Complaints by type and status, query: {kind: breakdown, dimension: complaint_type, measure: complaints, split: complaint_status}}
+        notDimensions:
+        - absent
+        - adm
+        - adm_12_59
+        - adm_3_11
+        - adm_any
+        - attendees
+        - checklists
+        - complaints
+        - died
+        - drug
+        - drug_s1
+        - drug_s2
+        - events
+        - female
+        - female_all
+        - hf_referrals
+        - hh_big
+        - hh_consent_no
+        - hh_reg
+        - ineligible
+        - log_count
+        - male
+        - male_all
+        - members
+        - migrated
+        - open_complaints
+        - plan_ind
+        - plan_prod
+        - positive
+        - quantity
+        - records
+        - records_last_3h
+        - records_total
+        - redose_1
+        - redose_2
+        - referrals
+        - referred_children
+        - refused
+        - resolution_hours
+        - resolved
+        - st_cr_acc
+        - st_cr_acc_s1
+        - st_cr_acc_s2
+        - st_cr_gross
+        - st_cr_gross_s1
+        - st_cr_gross_s2
+        - st_cr_rej
+        - st_cr_rej_s1
+        - st_cr_rej_s2
+        - st_cs_acc
+        - st_cs_acc_s1
+        - st_cs_acc_s2
+        - st_hc_acc
+        - st_hc_acc_s1
+        - st_hc_acc_s2
+        - st_hc_gross
+        - st_hc_gross_s1
+        - st_hc_gross_s2
+        - st_hc_rej
+        - st_hc_rej_s1
+        - st_hc_rej_s2
+        - st_hr_acc
+        - st_hr_acc_s1
+        - st_hr_acc_s2
+        - st_hr_gross
+        - st_hr_gross_s1
+        - st_hr_gross_s2
+        - st_hr_rej
+        - st_hr_rej_s1
+        - st_hr_rej_s2
+        - st_sh_acc
+        - st_sh_acc_s1
+        - st_sh_acc_s2
+        - st_sh_gross
+        - st_sh_gross_s1
+        - st_sh_gross_s2
+        - st_sh_rej
+        - st_sh_rej_s1
+        - st_sh_rej_s2
+        - staff
+        - staffs
+        - stock_disp
+        - stock_excess
+        - stock_loss
+        - stock_rcv
+        - switches
+        - task_rows
+        - tgt_12_59
+        - tgt_3_11
+        - tgt_hh
+        - tgt_ind
+        - tgt_prod
+        - tgt_vas_blue
+        - tgt_vas_red
+        - tpd_hh
+        - tpd_ind
+        - tpd_prod
+        - transactions
+        - vas_adm
+        - vas_blue
+        - vas_female
+        - vas_male
+        - vas_red
+        - visits
+        - user_name
+        - individual_id
+        - register_id
+        - taker
+        - src
+        - has_signature
+        - is_ineligible
+        - active_last_3h
+    packs:
+      - name: itn_gabon
+        dashboards: [25]        # ITN Gabon Dashboard
+        datasets:                 # schema analytics on the "ClickHouse" connection; not itn_gab_codes (one row per net code)
+          - analytics.itn_gab_area
+          - analytics.itn_gab_sync_hourly
+          - analytics.itn_gab_bales
+          - analytics.itn_gab_task_points
+          - analytics.itn_gab_reg_points
+          - analytics.itn_gab_complaints
+          - analytics.itn_gab_refresh
+        scope:                                # every answer is about this campaign (itn_gab_refresh has no campaign column)
+          - { entity: activity, dimension: campaign_number, op: eq, value: CMP-2026-11-20-000750 }
+          - { entity: sync, dimension: campaign_number, op: eq, value: CMP-2026-11-20-000750 }
+          - { entity: bale, dimension: campaign_number, op: eq, value: CMP-2026-11-20-000750 }
+          - { entity: task_point, dimension: campaign_number, op: eq, value: CMP-2026-11-20-000750 }
+          - { entity: reg_point, dimension: campaign_number, op: eq, value: CMP-2026-11-20-000750 }
+          - { entity: complaint, dimension: campaign_number, op: eq, value: CMP-2026-11-20-000750 }
+        overlay:
+          timeZone: UTC             # sync times are UTC hours
+          entities:
+            itn_gab_area: activity
+            itn_gab_sync_hourly: sync
+            itn_gab_bales: bale
+            itn_gab_task_points: task_point
+            itn_gab_reg_points: reg_point
+            itn_gab_complaints: complaint
+            itn_gab_refresh: refresh
+          description: >-
+            Campagne MILDA (ITN) au Gabon, données HCM : ménages visités, servis et dénombrés, population, MILDA
+            distribuées, cibles du microplan, stock et balles, utilisateurs créés et synchronisés, plaintes, heure
+            d'actualisation des données.
+          instructions: >-
+            Campagne de distribution de MILDA (moustiquaires imprégnées, ITN) au Gabon. Données de l'application de
+            terrain HCM. La campagne (bednet_november_2026_prod, CMP-2026-11-20-000750) est fixée par le déploiement :
+            toutes les réponses portent sur elle seule. Ce n'est pas un filtre du tableau de bord ; ne le présente pas comme
+            un filtre à vérifier ou à retirer. Le filtre UserName du tableau de bord n'est pas utilisé par l'assistant.
+            Zones : Région sanitaire > Département sanitaire > Formation sanitaire. Deux modes de distribution,
+            reconnaissables au rôle : SPP (DISTRIBUTOR_REGISTRAR, dénombrement et distribution ensemble) et SFD (REGISTRAR
+            dénombre, puis DISTRIBUTOR distribue). Pour les dates, préférer event_date (une date) à task_date (du texte).
+            Coverage, percentages, stock available (stock_in - stock_dispatched) and average closing time
+            (hours_to_close_total / complaints_closed) are computed from the base measures: never add or average
+            percentages. Targets, stock and users carry no date: a date filter removes them, so do not filter them by
+            date. users_* and active_users are distinct counts: never add them across groups or hours. Stock figures add
+            every level (a transfer is logged when sent and when received): say so. Days and hours are UTC (Libreville is
+            UTC+1). The value "(not set)" in a zone column means the place was not filled in. Les noms d'utilisateur
+            (user_name) sont des codes de connexion, pas des noms de personnes : on peut les citer et ventiler par
+            utilisateur. Aucune autre donnée personnelle dans les réponses.
+          exclude:                  # never used: household ids, coordinates, net codes, complaint ids
+            columns: [household_id, latitude, longitude, task_latitude, task_longitude, code, complaint_id]
+          # amounts and technical columns (user_name is a login code, so it stays)
+          notDimensions: [country, campaign_name, src, staff_src, nets, nets_success, people, people_success, codes_scanned,
+                          manual_codes, hh_reg, tasks, tasks_success, pop_reg, tgt_hh, tgt_pop, tgt_net, stk_received,
+                          stk_returned, stk_dispatched, stk_in, records, bales_quantity, actual_bale_scans,
+                          manual_bale_scans, hours_to_close]
+          measures:
+            - { dataset: itn_gab_area, name: households_visited, agg: sum, column: tasks, label: { en: Households visited, fr: Ménages visités }, hint: "Visites de ménages (tâches de distribution), servis ou non." }
+            - { dataset: itn_gab_area, name: households_served, agg: sum, column: tasks_success, label: { en: Households served, fr: Ménages servis }, hint: "Visites terminées par ADMINISTRATION_SUCCESS (MILDA remises)." }
+            - { dataset: itn_gab_area, name: households_registered, agg: sum, column: hh_reg, label: { en: Households registered, fr: Ménages dénombrés }, hint: "Ménages enregistrés (dénombrement)." }
+            - { dataset: itn_gab_area, name: population_registered, agg: sum, column: pop_reg, label: { en: Population registered, fr: Population dénombrée }, hint: "Membres des ménages enregistrés." }
+            - { dataset: itn_gab_area, name: population_covered, agg: sum, column: people, label: { en: Population covered, fr: Population couverte }, hint: "Membres des ménages visités, toutes issues confondues." }
+            - { dataset: itn_gab_area, name: population_covered_served, agg: sum, column: people_success, label: { en: Population of served households, fr: Population des ménages servis } }
+            - { dataset: itn_gab_area, name: nets_distributed, agg: sum, column: nets, label: { en: Nets distributed, fr: MILDA distribuées }, hint: "Quantité de MILDA sur les visites, toutes issues." }
+            - { dataset: itn_gab_area, name: nets_distributed_served, agg: sum, column: nets_success, label: { en: Nets distributed (served households), fr: MILDA distribuées (ménages servis) } }
+            - { dataset: itn_gab_area, name: net_codes_scanned, agg: sum, column: codes_scanned, label: { en: Net codes scanned, fr: Codes MILDA scannés } }
+            - { dataset: itn_gab_area, name: net_codes_manual, agg: sum, column: manual_codes, label: { en: Net codes typed by hand, fr: Codes MILDA saisis manuellement } }
+            - { dataset: itn_gab_area, name: target_households, agg: sum, column: tgt_hh, label: { en: Target households, fr: Ménages cibles }, hint: "Cible HOUSEHOLD du microplan. Pas de date : ne pas filtrer par date." }
+            - { dataset: itn_gab_area, name: target_population, agg: sum, column: tgt_pop, label: { en: Target population, fr: Population cible }, hint: "Cible INDIVIDUAL du microplan. Pas de date." }
+            - { dataset: itn_gab_area, name: target_nets, agg: sum, column: tgt_net, label: { en: Nets to distribute, fr: MILDA à distribuer }, hint: "Cible PRODUCT du microplan. Pas de date." }
+            - { dataset: itn_gab_area, name: stock_received, agg: sum, column: stk_received, label: { en: Stock received, fr: Stock reçu }, hint: "MILDA reçues (RECEIVED), tous niveaux confondus. Pas de date." }
+            - { dataset: itn_gab_area, name: stock_returned, agg: sum, column: stk_returned, label: { en: Returns received, fr: Retours reçus }, hint: "MILDA reçues en retour (RETURNED). Pas de date." }
+            - { dataset: itn_gab_area, name: stock_dispatched, agg: sum, column: stk_dispatched, label: { en: Stock dispatched, fr: Stock expédié }, hint: "MILDA expédiées (DISPATCHED). Pas de date." }
+            - { dataset: itn_gab_area, name: stock_in, agg: sum, column: stk_in, label: { en: Stock in (received + returns), fr: Entrées de stock (reçu + retours) }, hint: "Stock disponible = entrées - expédiées. Pas de date." }
+            - { dataset: itn_gab_area, name: users_created, agg: count_distinct, column: user_name, where: [{ column: staff_src, op: eq, value: CREATED }], label: { en: Users created, fr: Utilisateurs créés }, hint: "Comptes distincts créés pour la campagne. Pas de date. Nombre distinct : ne pas additionner." }
+            - { dataset: itn_gab_area, name: users_synced, agg: count_distinct, column: user_name, where: [{ column: staff_src, op: eq, value: SYNCED }], label: { en: Users who synced, fr: Utilisateurs ayant synchronisé }, hint: "Comptes distincts ayant synchronisé au moins un enregistrement. Pas de date. Nombre distinct." }
+            - { dataset: itn_gab_area, name: users_with_stock_records, agg: count_distinct, column: user_name, where: [{ column: src, op: eq, value: STOCK }], label: { en: Users with stock records, fr: Utilisateurs avec mouvements de stock }, hint: "Nombre distinct." }
+            - { dataset: itn_gab_sync_hourly, name: records_synced, agg: sum, column: records, label: { en: Records synced, fr: Enregistrements synchronisés }, hint: "Enregistrements synchronisés dans l'heure (UTC)." }
+            - { dataset: itn_gab_sync_hourly, name: active_users, agg: count_distinct, column: user_name, label: { en: Active users, fr: Utilisateurs actifs }, hint: "Comptes distincts ayant synchronisé dans la période. Ne pas additionner les heures." }
+            - { dataset: itn_gab_bales, name: bales_expected, agg: sum, column: bales_quantity, label: { en: Bales expected, fr: Balles attendues } }
+            - { dataset: itn_gab_bales, name: bales_scanned, agg: sum, column: actual_bale_scans, label: { en: Bales scanned, fr: Balles scannées } }
+            - { dataset: itn_gab_bales, name: bales_manual, agg: sum, column: manual_bale_scans, label: { en: Bales typed by hand, fr: Balles saisies manuellement } }
+            - { dataset: itn_gab_complaints, name: complaints_closed, agg: count, where: [{ column: hours_to_close, op: exists }], label: { en: Complaints closed, fr: Plaintes clôturées }, hint: "Plaintes RESOLVED ou REJECTED avec une durée de traitement." }
+            - { dataset: itn_gab_complaints, name: hours_to_close_total, agg: sum, column: hours_to_close, label: { en: Hours to close (total), fr: Heures de traitement (total) }, hint: "Durée moyenne = total / plaintes clôturées (calcul Lenspack)." }
+            - { dataset: itn_gab_refresh, name: data_refreshed_at, agg: max, column: data_refreshed, label: { en: Data refreshed at (UTC), fr: Données actualisées le (UTC) }, hint: "Dernière actualisation des données (heure UTC ; Libreville = UTC+1). Ce n'est pas l'heure du dernier enregistrement reçu." }
+          hierarchies:
+            zone: [region, department, health_facility]
+          labels:
+            campaign_number: { en: Campaign number, fr: Numéro de campagne }
+            region: { en: Health region, fr: Région sanitaire }
+            department: { en: Health department, fr: Département sanitaire }
+            health_facility: { en: Health facility, fr: Formation sanitaire }
+            facility_name: { en: Storage point, fr: Point de stockage }
+            role: { en: Role, fr: Rôle }
+            phase: { en: Phase, fr: Phase }
+            user_name: { en: User name, fr: Nom d'utilisateur }
+            event_date: { en: Date, fr: Date }
+            task_date: { en: Date (text), fr: Date (texte) }
+            synced_hour: { en: Hour (UTC), fr: Heure (UTC) }
+            complaint_type: { en: Complaint type, fr: Type de plainte }
+            complaint_status: { en: Complaint status, fr: Statut de la plainte }
+            open_age: { en: Open for, fr: Ouverte depuis }
+            activity_count: { en: Summary rows (not records), fr: Lignes du résumé (pas un nombre d'enregistrements) }
+            sync_count: { en: Summary rows (not records), fr: Lignes du résumé (pas un nombre d'enregistrements) }
+            bale_count: { en: Summary rows (not records), fr: Lignes du résumé (pas un nombre d'enregistrements) }
+            refresh_count: { en: Summary rows (not records), fr: Lignes du résumé (pas un nombre d'enregistrements) }
+            task_point_count: { en: Household visits with a location, fr: Visites de ménages géolocalisées }
+            reg_point_count: { en: Registrations with a location, fr: Dénombrements géolocalisés }
+            complaint_count: { en: Complaints, fr: Plaintes }
+          hints:
+            activity_count: Counts summary rows, not records. Do not use.
+            sync_count: Counts summary rows, not records. Do not use.
+            bale_count: Counts summary rows, not records. Do not use.
+            refresh_count: Counts summary rows, not records. Do not use.
+            complaint_count: Plaintes enregistrées (une ligne par plainte).
+            phase: >-
+              "Phase N" = un tour de distribution ; "No phase" = en dehors d'un tour. Vide sur les lignes d'utilisateurs,
+              de stock et de cibles.
+            role: >-
+              Codes de rôle, à traduire en français : DISTRIBUTOR_REGISTRAR = distributeur-dénombreur (SPP),
+              REGISTRAR = dénombreur, DISTRIBUTOR = distributeur, WAREHOUSE_MANAGER = magasinier, SUPERVISOR = superviseur.
+            complaint_type: >-
+              Codes de type de plainte en anglais : les traduire en français dans les réponses (par exemple
+              NotEnoughStock = stock insuffisant, SyncNotWorking = synchronisation impossible).
+            task_date: Date en texte ; préférer event_date.
+          examples:
+            - question: { fr: "Combien de MILDA ont été distribuées par département sanitaire ?", en: "Nets distributed by health department" }
+              query: { kind: breakdown, dimension: department, measure: nets_distributed, sort: desc }
+            - question: { fr: "MILDA distribuées par jour", en: "Nets distributed per day" }
+              query: { kind: series, measure: nets_distributed, grain: day }
+            - question: { fr: "Ménages servis et ménages cibles par région", en: "Households served and target households by region" }
+              query: { kind: breakdown, dimension: region, measure: households_served, measures: [target_households] }
+            - question: { fr: "Combien d'utilisateurs ont été créés et combien ont synchronisé, par rôle ?", en: "Users created and synced, by role" }
+              query: { kind: breakdown, dimension: role, measure: users_created, measures: [users_synced] }
+            - question: { fr: "Répartition des plaintes par type et statut", en: "Complaints by type and status" }
+              query: { kind: breakdown, dimension: complaint_type, measure: complaint_count, split: complaint_status }
+            - question: { fr: "Les données sont à jour jusqu'à quelle heure ?", en: "How fresh is the data?" }
+              query: { kind: value, measure: data_refreshed_at }
+      - name: bauchi_smc
+        language: { default: en, board: en }   # English panel and chart titles here; Gabon stays French
+        extends: smc
+        datasets:
+        - hcm_historical.ng_ba_area
+        - hcm_historical.ng_ba_activity
+        - hcm_historical.ng_ba_adverse_events
+        - hcm_historical.ng_ba_attendance_log
+        - hcm_historical.ng_ba_attendance_registers
+        - hcm_historical.ng_ba_checklists
+        - hcm_historical.ng_ba_checklist_outcome
+        - hcm_historical.ng_ba_complaints
+        - hcm_historical.ng_ba_resolution
+        - hcm_historical.ng_ba_open_ageing
+        - hcm_historical.ng_ba_device_switch
+        - hcm_historical.ng_ba_flw_presence
+        - hcm_historical.ng_ba_hf_referrals
+        - hcm_historical.ng_ba_malaria
+        - hcm_historical.ng_ba_members
+        - hcm_historical.ng_ba_referral_summary
+        - hcm_historical.ng_ba_stock
+        - hcm_historical.ng_ba_sync_hourly
+        - hcm_historical.ng_ba_tasks_by_user
+        - hcm_historical.ng_ba_users
+        dashboards:
+        - 28
+        overlay:
+          description: 'Bauchi State SMC campaign (CMP-2026-06-22-000401), HCM data: SPAQ administration by cycle, targets, vitamin
+            A, stock, field users and sync, attendance, supervision checklists, referrals, adverse events, complaints.'
+          entities:
+            ng_ba_area: area
+            ng_ba_activity: activity
+            ng_ba_adverse_events: adverse_events
+            ng_ba_attendance_log: attendance_log
+            ng_ba_attendance_registers: attendance_registers
+            ng_ba_checklists: checklists
+            ng_ba_checklist_outcome: checklist_outcome
+            ng_ba_complaints: complaints
+            ng_ba_resolution: resolution
+            ng_ba_open_ageing: open_ageing
+            ng_ba_device_switch: device_switch
+            ng_ba_flw_presence: flw_presence
+            ng_ba_hf_referrals: hf_referrals
+            ng_ba_malaria: malaria
+            ng_ba_members: members
+            ng_ba_referral_summary: referral_summary
+            ng_ba_stock: stock
+            ng_ba_sync_hourly: sync_hourly
+            ng_ba_tasks_by_user: tasks_by_user
+            ng_ba_users: users
+      - name: oyo_smc
+        language: { default: en, board: en }   # English panel and chart titles here; Gabon stays French
+        extends: smc
+        datasets:
+        - hcm_historical.ng_oy_area
+        - hcm_historical.ng_oy_activity
+        - hcm_historical.ng_oy_adverse_events
+        - hcm_historical.ng_oy_attendance_log
+        - hcm_historical.ng_oy_attendance_registers
+        - hcm_historical.ng_oy_checklists
+        - hcm_historical.ng_oy_checklist_outcome
+        - hcm_historical.ng_oy_complaints
+        - hcm_historical.ng_oy_resolution
+        - hcm_historical.ng_oy_open_ageing
+        - hcm_historical.ng_oy_device_switch
+        - hcm_historical.ng_oy_flw_presence
+        - hcm_historical.ng_oy_hf_referrals
+        - hcm_historical.ng_oy_malaria
+        - hcm_historical.ng_oy_members
+        - hcm_historical.ng_oy_referral_summary
+        - hcm_historical.ng_oy_stock
+        - hcm_historical.ng_oy_sync_hourly
+        - hcm_historical.ng_oy_tasks_by_user
+        - hcm_historical.ng_oy_users
+        dashboards:
+        - 29
+        overlay:
+          description: 'Oyo State SMC campaign (CMP-2026-06-03-000308), HCM data: SPAQ administration by cycle, targets, vitamin
+            A, stock, field users and sync, attendance, supervision checklists, referrals, adverse events, complaints.'
+          entities:
+            ng_oy_area: area
+            ng_oy_activity: activity
+            ng_oy_adverse_events: adverse_events
+            ng_oy_attendance_log: attendance_log
+            ng_oy_attendance_registers: attendance_registers
+            ng_oy_checklists: checklists
+            ng_oy_checklist_outcome: checklist_outcome
+            ng_oy_complaints: complaints
+            ng_oy_resolution: resolution
+            ng_oy_open_ageing: open_ageing
+            ng_oy_device_switch: device_switch
+            ng_oy_flw_presence: flw_presence
+            ng_oy_hf_referrals: hf_referrals
+            ng_oy_malaria: malaria
+            ng_oy_members: members
+            ng_oy_referral_summary: referral_summary
+            ng_oy_stock: stock
+            ng_oy_sync_hourly: sync_hourly
+            ng_oy_tasks_by_user: tasks_by_user
+            ng_oy_users: users
+      - name: kogi_itn
+        language: { default: en, board: en }   # English panel and chart titles here; Gabon stays French
+        datasets:
+        - hcm_historical.ng_ko_area
+        - hcm_historical.ng_ko_activity
+        - hcm_historical.ng_ko_complaints
+        - hcm_historical.ng_ko_resolution
+        - hcm_historical.ng_ko_open_ageing
+        - hcm_historical.ng_ko_deliveries
+        - hcm_historical.ng_ko_registry
+        - hcm_historical.ng_ko_stock
+        - hcm_historical.ng_ko_task_points
+        - hcm_historical.ng_ko_users
+        dashboards:
+        - 27
+        overlay:
+          timeZone: UTC
+          description: 'Kogi State ITN (bednet) campaign (CMP-2026-11-10-000678), HCM data: households registered and served,
+            population, nets delivered, microplan targets, stock, field users and sync, complaints.'
+          instructions: 'Insecticide-treated net (ITN) distribution campaign in Kogi State, Nigeria, from the HCM field app. The
+            state and the campaign are fixed by the datasets: every answer is about that campaign only. It is not a dashboard
+            filter; do not present it as one to check or remove. A household visit is served when nets were delivered. Coverage
+            = households_served / target_households, nets_delivered / target_nets, population_served / target_population; registration
+            = households_registered / target_households. The dashboard estimates people protected as nets_delivered x 1.8. Places:
+            State > LGA > Ward > Health facility. The value "(not set)" in a place column means the place was not filled in. Rates,
+            percentages, coverage and averages are computed from the base measures: never add or average percentages. users_*,
+            active_users and attendance counts are distinct counts: never add them across groups, days or hours. Targets, plans
+            and stock carry no real date (and no cycle): a date or cycle filter removes or distorts them, so ask for them without
+            one. Stock figures add every level (a transfer is logged where it is sent and where it is received): say so when you
+            give a stock total. Sync hours are UTC (Nigeria is UTC+1). User names are login accounts: count them, but never list
+            or break down by individual person, and give no personal data in answers.'
+          measures:
+          - {dataset: area, name: households_registered, agg: sum, column: hh_reg, label: Households registered}
+          - {dataset: area, name: population_registered, agg: sum, column: pop_reg, label: Population registered, hint: Members
+              of registered households.}
+          - {dataset: area, name: household_visits, agg: sum, column: tasks_all, label: Household visits, hint: 'Distribution
+              visits, served or not.'}
+          - {dataset: area, name: households_served, agg: sum, column: hh_dlv, label: Households served, hint: Visits where nets
+              were delivered.}
+          - {dataset: area, name: households_closed, agg: sum, column: hh_closed, label: Households found closed}
+          - {dataset: area, name: population_visited, agg: sum, column: pop_all, label: Population of visited households}
+          - {dataset: area, name: population_served, agg: sum, column: pop_dlv, label: Population of served households}
+          - {dataset: area, name: nets_on_visits, agg: sum, column: nets_all, label: Nets on visits (all outcomes)}
+          - {dataset: area, name: nets_delivered, agg: sum, column: nets_dlv, label: Nets delivered}
+          - {dataset: area, name: target_households, agg: sum, column: tgt_hh, label: Target households, hint: Microplan target.
+              No date.}
+          - {dataset: area, name: target_population, agg: sum, column: tgt_pop, label: Target population, hint: Microplan target.
+              No date.}
+          - {dataset: area, name: target_nets, agg: sum, column: tgt_net, label: Target nets, hint: Microplan target. No date.}
+          - {dataset: area, name: plan_households_per_day, agg: sum, column: plan_hh, label: Planned households per day, hint: The
+              microplan's daily target spread over the campaign days; by date it gives the plan for each day.}
+          - {dataset: area, name: plan_population_per_day, agg: sum, column: plan_pop, label: Planned population per day}
+          - {dataset: area, name: plan_nets_per_day, agg: sum, column: plan_net, label: Planned nets per day}
+          - {dataset: area, name: stock_received, agg: sum, column: stock_rcv, label: Stock received, hint: No date. Every level
+              added.}
+          - {dataset: area, name: stock_dispatched, agg: sum, column: stock_disp, label: Stock issued or returned (not rejected)}
+          - {dataset: area, name: stock_lost, agg: sum, column: stock_loss, label: Stock lost (LESS entries)}
+          - {dataset: area, name: stock_excess, agg: sum, column: stock_excess, label: Stock excess (EXCESS entries)}
+          - {dataset: deliveries, name: delivery_records, agg: sum, column: task_rows, label: Delivery records, hint: Household
+              visits by status and outcome.}
+          - {dataset: deliveries, name: delivery_nets, agg: sum, column: nets, label: Nets on delivery records}
+          - {dataset: deliveries, name: delivery_people, agg: sum, column: people, label: People on delivery records}
+          - {dataset: deliveries, name: users_delivering, agg: count_distinct, column: user_name, label: Users with deliveries,
+            hint: 'A distinct count: never add.'}
+          - {dataset: registry, name: households_listed, agg: count, label: Households in the registry}
+          - {dataset: registry, name: registry_members, agg: sum, column: member_count, label: Members in the registry}
+          - {dataset: task_points, name: visits_with_location, agg: count, label: Household visits with a location, hint: By outcome.}
+          - {dataset: stock, name: stock_quantity, agg: sum, column: quantity, label: Stock quantity (transactions), hint: 'Quantity
+              on stock transactions; filter by stock_entry_type, stock_status and the two levels. Every level added.'}
+          - {dataset: stock, name: stock_transactions, agg: sum, column: transactions, label: Stock transactions}
+          - {dataset: stock, name: storage_points, agg: count_distinct, column: facility_name, label: Storage points}
+          - {dataset: users, name: users_created, agg: count_distinct, column: user_name, where: [{column: src, op: eq, value: CREATED}],
+            label: Users created, hint: 'Distinct accounts created for the campaign. No date. A distinct count: never add.'}
+          - {dataset: users, name: users_synced, agg: count_distinct, column: user_name, where: [{column: src, op: eq, value: SYNCED}],
+            label: Users who synced, hint: 'Distinct accounts that synced at least one record. A distinct count: never add.'}
+          - {dataset: activity, name: users_listed, agg: count, label: Field users (last sync list), hint: One row per field account
+              with its last sync hour.}
+          - {dataset: activity, name: users_active_last_3h, agg: sum, column: active_last_3h, label: Users active in the last
+              3 hours}
+          - {dataset: activity, name: records_synced_total, agg: sum, column: records_total, label: Records synced (all time)}
+          - {dataset: activity, name: records_synced_last_3h, agg: sum, column: records_last_3h, label: Records synced in the
+              last 3 hours}
+          - {dataset: complaints, name: complaints, agg: sum, column: complaints, label: Complaints}
+          - {dataset: resolution, name: complaints_resolved, agg: sum, column: resolved, label: Complaints resolved}
+          - {dataset: resolution, name: resolution_hours_total, agg: sum, column: resolution_hours, label: Hours to resolve (total),
+            hint: Average time to resolve = this total / complaints_resolved (Lenspack computes it).}
+          - {dataset: open_ageing, name: complaints_open, agg: sum, column: open_complaints, label: Open complaints, hint: 'Complaints
+              still open now, by how long they have been open (age_bucket). No date.'}
+          labels:
+            state: State
+            lga: LGA
+            ward: Ward
+            facility: Health facility
+            event_date: Date
+            role: Role
+            user_name: User name
+            complaint_type: Complaint type
+            complaint_status: Complaint status
+            age_bucket: Open for
+            synced_hour: Hour (UTC)
+            last_synced_hour: Last sync (UTC hour)
+            product_name: Product
+            facility_name: Storage point
+            facility_type: Storage level
+            transacting_facility_name: Other storage point
+            transacting_facility_type: Other storage level
+            stock_entry_type: Stock entry type
+            stock_status: Stock status
+            status: Visit status
+            administration_status: Outcome
+            outcome: Outcome
+            event_type: Event type
+          hierarchies:
+            zone:
+            - state
+            - lga
+            - ward
+            - facility
+          exclude:
+            columns:
+            - name_of_user
+            - latitude
+            - longitude
+            - household_id
+            - delivery_comments
+          examples:
+          - {question: Nets delivered by LGA, query: {kind: breakdown, dimension: lga, measure: nets_delivered, sort: desc}}
+          - {question: Households served and target households by LGA, query: {kind: breakdown, dimension: lga, measure: households_served,
+              measures: [target_households]}}
+          - {question: Nets delivered per day, query: {kind: series, measure: nets_delivered, grain: day}}
+          - {question: 'Users created and users who synced, by role', query: {kind: breakdown, dimension: role, measure: users_created,
+              measures: [users_synced]}}
+          - {question: Complaints by type and status, query: {kind: breakdown, dimension: complaint_type, measure: complaints,
+              split: complaint_status}}
+          entities:
+            ng_ko_area: area
+            ng_ko_activity: activity
+            ng_ko_complaints: complaints
+            ng_ko_resolution: resolution
+            ng_ko_open_ageing: open_ageing
+            ng_ko_deliveries: deliveries
+            ng_ko_registry: registry
+            ng_ko_stock: stock
+            ng_ko_task_points: task_points
+            ng_ko_users: users
+          notDimensions:
+          - active_last_3h
+          - complaints
+          - hh_closed
+          - hh_dlv
+          - hh_reg
+          - is_delivered
+          - latitude
+          - longitude
+          - member_count
+          - nets
+          - nets_all
+          - nets_dlv
+          - open_complaints
+          - people
+          - plan_hh
+          - plan_net
+          - plan_pop
+          - pop_all
+          - pop_dlv
+          - pop_reg
+          - quantity
+          - records_last_3h
+          - records_total
+          - resolution_hours
+          - resolved
+          - stock_disp
+          - stock_excess
+          - stock_loss
+          - stock_rcv
+          - task_rows
+          - tasks_all
+          - tgt_hh
+          - tgt_net
+          - tgt_pop
+          - tpd_hh
+          - tpd_net
+          - tpd_pop
+          - transactions
+          - user_name
+          - src
+          hints:
+            area_count: Counts rows of a summary, not records. Do not use.
+            complaints_count: Counts rows of a summary, not records. Do not use.
+            resolution_count: Counts rows of a summary, not records. Do not use.
+            open_ageing_count: Counts rows of a summary, not records. Do not use.
+            deliveries_count: Counts rows of a summary, not records. Do not use.
+            stock_count: Counts rows of a summary, not records. Do not use.
+            users_count: Counts rows of a summary, not records. Do not use.
 
 # Debezium CDC (Kafka Connect worker) -> MSK via egov-config `kafka-brokers`.
 # Runs in its own `debezium` namespace with a dedicated DB login from the
