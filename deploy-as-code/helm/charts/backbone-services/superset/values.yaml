@@ -46,8 +46,8 @@ extraPackages:
 
 # gunicorn (gthread). Each worker is a full Superset process (~400-500 MB).
 server:
-  workers: 2
-  threads: 20
+  workers: 4
+  threads: 15
   timeoutSeconds: 300           # = ClickHouse reader max_execution_time
 
 resources:
@@ -55,8 +55,8 @@ resources:
     cpu: "250m"
     memory: "1Gi"
   limits:
-    cpu: "1"
-    memory: "2Gi"
+    cpu: "1.5"
+    memory: "4Gi"
 
 ingress:
   enabled: true
@@ -96,21 +96,9 @@ clickhouse:
   username: reader
   database: hcm_ba              # default schema of the connection; the other hcm_* databases are selectable too
 
-# Scoped editor roles (empty: none). Each can build datasets, charts and dashboards and use SQL Lab, but only on its
-# listed existing database connections (made in the UI, Settings > Database Connections; this chart does not create
-# or change them). Each has Alpha's editing rights without Alpha's "all datasources / all databases" access, import,
-# upload, or the views shared by all users (annotation layers, CSS templates), so other connections and the
-# datasets, charts and dashboards on them stay hidden. The permission rules are in templates/configmap.yaml
-# (SCOPED_LEAVE_OUT*). Re-applied on every start (UI edits to these roles are reset). A role whose connection is
-# missing or empty is left as it was, with a WARNING. Give the roles to people in Settings > List Users.
-# An env file's superset.scopedEditorRoles replaces this whole list (lists are not merged): repeat these roles there.
-scopedEditorRoles:
-  - name: ng-central-superset-role
-    connections: []                     # TODO: exact name(s) of the existing managed ClickHouse connection
-
 config:
   rowLimit: 50000               # max rows a chart can fetch
-  cacheTimeoutSeconds: 600      # chart results cached 10 min (the DAG refreshes every 15 min)
+  cacheTimeoutSeconds: 3600      # chart results cached 10 min (the DAG refreshes every 15 min)
   # Navbar language dropdown (Superset LANGUAGES: code -> {flag, name}); shown even with one entry. {} hides it.
   # More, e.g. fr: {flag: fr, name: French} (bundled translations are partly incomplete).
   languages:
@@ -134,7 +122,7 @@ database:
 
 redis:
   image: redis:7.4-alpine
-  maxMemory: 128mb              # least-recently-used keys are evicted beyond this
+  maxMemory: 512mb              # least-recently-used keys are evicted beyond this
   resources:
     requests:
       cpu: "20m"
