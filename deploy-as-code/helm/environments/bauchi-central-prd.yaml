@@ -91,7 +91,7 @@ cluster-configs:
         redis-downsync-host: "ng-central-redis.nolaw2.ng.0001.afs1.cache.amazonaws.com"
         egov-services-fqdn-name: "https://bauchi-hcm-digit.org/" ## Add your Domain Name
         state-level-tenantid-length: "1"
-        kafka-tenant-id-pattern: "(ba|oy|ko|na|ab|pl|bo|ke|so|od|ad|kd|jg|kb|ch|go|zf|abia|si|gabon)-"
+        kafka-tenant-id-pattern: "(ba|ko|na|ab|pl|bo|ke|so|od|ad|kd|jg|kb|ch|go|zf|abia|si|gabon)-"
         state-schema-index-position-tenantid: "0"
         is-environment-central-instance: "true"
         aws-cluster-ip: "https://AD11FA377F3AEE4369833D9626BD7A83.gr7.af-south-1.eks.amazonaws.com"
@@ -440,8 +440,8 @@ egov-accesscontrol:
   memory_limits: 768Mi
 
 pgr-services:
-  hostExclude: ["namibia-hcm.digit.org"]
-  schemaNameExclude: [ "namibia" ]
+  hostExclude: ["namibia-hcm.digit.org", "oyo-hcm.digit.org"]
+  schemaNameExclude: [ "namibia", "oy" ]
   db-write-url: true
   initContainers:
     dbMigration:
@@ -519,8 +519,8 @@ boundary-management:
     tag: master-b912a1c
   central-instance-build: true
   central-instance-enabled: true
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   java-enable-debug: false
   heap: "-Xmx512m -Xms256m"
   hpa:
@@ -803,7 +803,7 @@ egov-indexer-na-oy-ko-jg:
       branch: "PROD"                                      ##### Change repo branch with Your fork Repo branch
 #  egov-indexer-yaml-repo-path: "file:///work-dir/health-campaign-config/egov-indexer/chad/transformer-pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/error-queue.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/product-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/project-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/individual-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/household-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/project-task-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/stock-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/facility-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/project-staff-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/egov-error-queue-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/service-request-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ch/transformer-pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/error-queue.yml,file:///work-dir/health-campaign-config/egov-indexer/ch/product-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ch/project-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ch/individual-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ch/household-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ch/project-task-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ch/stock-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ch/facility-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ch/project-staff-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/egov-error-queue-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ch/pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/ch/service-request-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/kb/transformer-pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/error-queue.yml,file:///work-dir/health-campaign-config/egov-indexer/kb/product-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/kb/project-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/kb/individual-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/kb/household-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/kb/project-task-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/kb/stock-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/kb/facility-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/kb/project-staff-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/egov-error-queue-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/kb/pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/kb/service-request-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/kb/referral-management-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/kb/attendance-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/kb/muster-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/kb/expense-bill-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/jg/transformer-pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/error-queue.yml,file:///work-dir/health-campaign-config/egov-indexer/jg/product-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/jg/project-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/jg/individual-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/jg/household-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/jg/project-task-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/jg/stock-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/jg/facility-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/jg/project-staff-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/egov-error-queue-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/jg/pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/jg/service-request-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/jg/referral-management-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/jg/attendance-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/jg/muster-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/jg/expense-bill-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/kd/transformer-pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/error-queue.yml,file:///work-dir/health-campaign-config/egov-indexer/kd/product-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/kd/project-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/kd/individual-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/kd/household-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/kd/project-task-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/kd/stock-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/kd/facility-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/kd/project-staff-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/egov-error-queue-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/kd/pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/kd/service-request-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/kd/referral-management-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/kd/attendance-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/kd/muster-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/kd/expense-bill-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/so/transformer-pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/error-queue.yml,file:///work-dir/health-campaign-config/egov-indexer/so/product-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/so/project-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/so/individual-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/so/household-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/so/project-task-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/so/stock-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/so/facility-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/so/project-staff-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/egov-error-queue-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/so/pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/so/service-request-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/so/referral-management-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/so/attendance-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/so/muster-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/so/expense-bill-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ab/transformer-pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/error-queue.yml,file:///work-dir/health-campaign-config/egov-indexer/ab/product-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ab/project-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ab/individual-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ab/household-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ab/project-task-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ab/stock-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ab/facility-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ab/project-staff-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/egov-error-queue-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ab/pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/ab/service-request-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ab/referral-management-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ab/attendance-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ab/muster-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ab/expense-bill-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ba/transformer-pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/error-queue.yml,file:///work-dir/health-campaign-config/egov-indexer/ba/product-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ba/project-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ba/individual-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ba/household-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ba/project-task-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ba/stock-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ba/facility-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ba/project-staff-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/egov-error-queue-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ba/pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/ba/service-request-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ba/referral-management-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ba/attendance-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ba/muster-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ba/expense-bill-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/oy/transformer-pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/oy/error-queue.yml,file:///work-dir/health-campaign-config/egov-indexer/oy/product-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/oy/project-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/oy/individual-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/oy/household-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/oy/project-task-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/oy/stock-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/oy/facility-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/oy/project-staff-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/oy/egov-error-queue-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/oy/pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/oy/service-request-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/oy/referral-management-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/oy/attendance-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/oy/muster-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/oy/expense-bill-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ko/transformer-pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/ko/error-queue.yml,file:///work-dir/health-campaign-config/egov-indexer/ko/product-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ko/project-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ko/individual-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ko/household-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ko/project-task-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ko/stock-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ko/facility-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ko/project-staff-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ko/egov-error-queue-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ko/pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/ko/service-request-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ko/referral-management-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ko/attendance-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ko/muster-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ko/expense-bill-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/na/transformer-pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/na/error-queue.yml,file:///work-dir/health-campaign-config/egov-indexer/na/product-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/na/project-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/na/individual-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/na/household-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/na/project-task-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/na/stock-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/na/facility-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/na/project-staff-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/na/egov-error-queue-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/na/pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/na/service-request-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/na/referral-management-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/na/attendance-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/na/muster-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/na/expense-bill-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/pl/transformer-pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/error-queue.yml,file:///work-dir/health-campaign-config/egov-indexer/pl/product-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/pl/project-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/pl/individual-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/pl/household-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/pl/project-task-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/pl/stock-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/pl/facility-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/pl/project-staff-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/egov-error-queue-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/pl/pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/pl/service-request-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/pl/referral-management-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/pl/attendance-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/pl/muster-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/pl/expense-bill-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/bo/transformer-pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/bo/error-queue.yml,file:///work-dir/health-campaign-config/egov-indexer/bo/product-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/bo/project-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/bo/individual-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/bo/household-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/bo/project-task-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/bo/stock-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/bo/facility-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/bo/project-staff-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/bo/egov-error-queue-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/bo/pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/bo/service-request-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/bo/referral-management-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/bo/attendance-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/bo/muster-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/bo/expense-bill-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ke/transformer-pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/ke/error-queue.yml,file:///work-dir/health-campaign-config/egov-indexer/ke/product-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ke/project-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ke/individual-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ke/household-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ke/project-task-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ke/stock-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ke/facility-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ke/project-staff-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ke/egov-error-queue-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ke/pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/ke/service-request-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ke/referral-management-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ke/attendance-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ke/muster-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ke/expense-bill-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/od/transformer-pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/od/error-queue.yml,file:///work-dir/health-campaign-config/egov-indexer/od/product-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/od/project-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/od/individual-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/od/household-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/od/project-task-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/od/stock-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/od/facility-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/od/project-staff-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/od/egov-error-queue-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/od/pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/od/service-request-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/od/referral-management-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/od/attendance-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/od/muster-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/od/expense-bill-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ad/transformer-pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/error-queue.yml,file:///work-dir/health-campaign-config/egov-indexer/ad/product-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ad/project-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ad/individual-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ad/household-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ad/project-task-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ad/stock-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ad/facility-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ad/project-staff-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/egov-error-queue-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ad/pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/ad/service-request-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ad/referral-management-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ad/attendance-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ad/muster-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/ad/expense-bill-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/go/transformer-pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/error-queue.yml,file:///work-dir/health-campaign-config/egov-indexer/go/product-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/go/project-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/go/individual-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/go/household-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/go/project-task-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/go/stock-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/go/facility-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/go/project-staff-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/egov-error-queue-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/go/pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/go/service-request-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/go/referral-management-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/go/attendance-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/go/muster-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/go/expense-bill-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/transformer-pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/error-queue.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/product-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/project-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/individual-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/household-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/project-task-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/stock-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/facility-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/project-staff-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/egov-error-queue-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/pgr-services.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/service-request-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/referral-management-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/attendance-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/muster-service-indexer.yml,file:///work-dir/health-campaign-config/egov-indexer/chad/expense-bill-service-indexer.yml"
 #  REMOVING EXCEPT chad, chad-prod, kebbi-azm, kaduna, jigawa, adamawa, gombe config files
-  egov-indexer-yaml-repo-path: "/work-dir/health-campaign-config/egov-indexer/oy,/work-dir/health-campaign-config/egov-indexer/ko,/work-dir/health-campaign-config/egov-indexer/na,/work-dir/health-campaign-config/egov-indexer/jg"
+  egov-indexer-yaml-repo-path: "/work-dir/health-campaign-config/egov-indexer/ko,/work-dir/health-campaign-config/egov-indexer/na,/work-dir/health-campaign-config/egov-indexer/jg"
   dss-collectionindex-topic-push-enabled: "false"
   topic-push-enabled: "false"
 
@@ -911,7 +911,7 @@ egov-persister-ht:
 #  persist-yml-path: "/work-dir/health-campaign-config/egov-persister-ht/chad,/work-dir/health-campaign-config/egov-persister-ht/ch,/work-dir/health-campaign-config/egov-persister-ht/kb,/work-dir/health-campaign-config/egov-persister-ht/jg,/work-dir/health-campaign-config/egov-persister-ht/kd,/work-dir/health-campaign-config/egov-persister-ht/so,/work-dir/health-campaign-config/egov-persister-ht/ab,/work-dir/health-campaign-config/egov-persister-ht/ba,/work-dir/health-campaign-config/egov-persister-ht/oy,/work-dir/health-campaign-config/egov-persister-ht/ko,/work-dir/health-campaign-config/egov-persister-ht/na,/work-dir/health-campaign-config/egov-persister-ht/pl,/work-dir/health-campaign-config/egov-persister-ht/bo,/work-dir/health-campaign-config/egov-persister-ht/ke,/work-dir/health-campaign-config/egov-persister-ht/od,/work-dir/health-campaign-config/egov-persister-ht/ad,/work-dir/health-campaign-config/egov-persister-ht/go"
 #  REMOVING EXCEPT chad, chad-prod, kebbi-azm, kaduna, jigawa, adamawa, gombe config files
 # /work-dir/health-campaign-config/egov-persister-ht/ad,/work-dir/health-campaign-config/egov-persister-ht/go,/work-dir/health-campaign-config/egov-persister-ht/ch
-  persist-yml-path: "/work-dir/health-campaign-config/egov-persister-ht/go,/work-dir/health-campaign-config/egov-persister-ht/ad,/work-dir/health-campaign-config/egov-persister-ht/ch,/work-dir/health-campaign-config/egov-persister-ht/chad,/work-dir/health-campaign-config/egov-persister-ht/kb,/work-dir/health-campaign-config/egov-persister-ht/jg,/work-dir/health-campaign-config/egov-persister-ht/kd,/work-dir/health-campaign-config/egov-persister-ht/oy,/work-dir/health-campaign-config/egov-persister-ht/na,/work-dir/health-campaign-config/egov-persister-ht/ko,/work-dir/health-campaign-config/egov-persister/common,/work-dir/health-campaign-config/egov-persister-ht/pl,/work-dir/health-campaign-config/egov-persister-ht/ab,/work-dir/health-campaign-config/egov-persister-ht/ba,/work-dir/health-campaign-config/egov-persister-ht/bo,/work-dir/health-campaign-config/egov-persister-ht/ke,/work-dir/health-campaign-config/egov-persister-ht/od,/work-dir/health-campaign-config/egov-persister-ht/so,/work-dir/health-campaign-config/egov-persister-ht/zf,/work-dir/health-campaign-config/egov-persister-ht/si,/work-dir/health-campaign-config/egov-persister-ht/abia"
+  persist-yml-path: "/work-dir/health-campaign-config/egov-persister-ht/go,/work-dir/health-campaign-config/egov-persister-ht/ad,/work-dir/health-campaign-config/egov-persister-ht/ch,/work-dir/health-campaign-config/egov-persister-ht/chad,/work-dir/health-campaign-config/egov-persister-ht/kb,/work-dir/health-campaign-config/egov-persister-ht/jg,/work-dir/health-campaign-config/egov-persister-ht/kd,/work-dir/health-campaign-config/egov-persister-ht/na,/work-dir/health-campaign-config/egov-persister-ht/ko,/work-dir/health-campaign-config/egov-persister/common,/work-dir/health-campaign-config/egov-persister-ht/pl,/work-dir/health-campaign-config/egov-persister-ht/ab,/work-dir/health-campaign-config/egov-persister-ht/ba,/work-dir/health-campaign-config/egov-persister-ht/bo,/work-dir/health-campaign-config/egov-persister-ht/ke,/work-dir/health-campaign-config/egov-persister-ht/od,/work-dir/health-campaign-config/egov-persister-ht/so,/work-dir/health-campaign-config/egov-persister-ht/zf,/work-dir/health-campaign-config/egov-persister-ht/si,/work-dir/health-campaign-config/egov-persister-ht/abia"
   initContainers:
     gitSync:
       repo: "git@github.com:HCM-BAUCHI/health-campaign-config"      ##### Change repo url with Your fork Repo url
@@ -1044,7 +1044,7 @@ egov-persister-na-oy-ko-jg:
   memory_limits: 2Gi
   images:
     - egovio/egov-persister
-  persist-yml-path: "/work-dir/health-campaign-config/egov-persister/na,/work-dir/health-campaign-config/egov-persister/ko,/work-dir/health-campaign-config/egov-persister/oy,/work-dir/health-campaign-config/egov-persister/jg"
+  persist-yml-path: "/work-dir/health-campaign-config/egov-persister/na,/work-dir/health-campaign-config/egov-persister/ko,/work-dir/health-campaign-config/egov-persister/jg"
   initContainers:
     gitSync:
       repo: "git@github.com:HCM-BAUCHI/health-campaign-config"      ##### Change repo url with Your fork Repo url
@@ -1362,8 +1362,8 @@ egov-hrms:
   java-args: -Dspring.profiles.active=monitoring
   employee-applink: "https://bauchi-hcm.digit.org/digit-ui/employee/login"
   java-enable-debug: true
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   spring-datasource-tomcat-max-active: "4"
   server-tomcat-max-threads: "4"
 
@@ -1576,8 +1576,8 @@ facility:
   memory_requests: 512Mi
   cpu_limits: 300m
   memory_limits: 768Mi
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   extraEnv:
     app: |
       - name: TRACER_ERRORSPUBLISH
@@ -1614,8 +1614,8 @@ product:
   memory_requests: 768Mi
   cpu_limits: 1
   memory_limits: 1024Mi
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
 
 egov-localization:
   initContainers:
@@ -1659,8 +1659,8 @@ individual:
   memory_requests: 1Gi
   cpu_limits: 400m
   memory_limits: 1.5Gi
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   egov-beneficiary-idgen-integration-enabled: "true"
   individual-beneficiary-id-validation-enabled: "false"
   spring-datasource-tomcat-max-active: "5"
@@ -1698,8 +1698,8 @@ individual-referral:
   memory_requests: 1.5Gi
   cpu_limits: 400m
   memory_limits: 2Gi
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   egov-beneficiary-idgen-integration-enabled: "true"
   individual-beneficiary-id-validation-enabled: "false"
   extraEnv:
@@ -1739,8 +1739,8 @@ stock:
   memory_requests: 768Mi
   cpu_limits: 300m
   memory_limits: 1Gi
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   java-enable-debug: "true"
   tracer-request-logging-enabled: "true"
   extraEnv:
@@ -1775,8 +1775,8 @@ household:
   memory_requests: 1Gi
   cpu_limits: 400m
   memory_limits: 1.5Gi
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   extraEnv:
     app: |
       - name: TRACER_ERRORSPUBLISH
@@ -1806,8 +1806,8 @@ household-referral:
   memory_requests: 1.5Gi
   cpu_limits: 400m
   memory_limits: 2Gi
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   extraEnv:
     app: |
       - name: TRACER_ERRORSPUBLISH
@@ -1836,8 +1836,8 @@ project:
   memory_requests: 1.25Gi
   cpu_limits: 400m
   memory_limits: 1.5Gi
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   project-task-no-resource-validation-status: "ADMINISTRATION_FAILED,BENEFICIARY_REFUSED,CLOSED_HOUSEHOLD,NOT_ADMINISTERED,BENEFICIARY_DIED,BENEFICIARY_MIGRATED,BENEFICIARY_ABSENT,BENEFICIARY_INELIGIBLE,INELIGIBLE"
   tracer-request-logging-enabled: "true"
   spring-datasource-tomcat-max-active: "5"
@@ -1870,8 +1870,8 @@ project-referral:
   memory_requests: 1.5Gi
   cpu_limits: 300m
   memory_limits: 2Gi
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   project-task-no-resource-validation-status: "ADMINISTRATION_FAILED,BENEFICIARY_REFUSED,CLOSED_HOUSEHOLD,NOT_ADMINISTERED,BENEFICIARY_DIED,BENEFICIARY_MIGRATED,BENEFICIARY_ABSENT,BENEFICIARY_INELIGIBLE,INELIGIBLE"
   extraEnv:
     app: |
@@ -1904,8 +1904,8 @@ referralmanagement:
   memory_requests: 1.75Gi
   cpu_limits: 400m
   memory_limits: 2Gi
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   kafka-consumer-group-id: "health-referral-management"
   search-api-limit: "1000"
   referralmanagement-default-limit: "1000"
@@ -1967,8 +1967,8 @@ service-request:
   memory_requests: 512Mi
   cpu_limits: 300m
   memory_limits: 768Mi
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   
 project-factory:
   initContainers:
@@ -1981,8 +1981,8 @@ project-factory:
     tag: master-ekfrazo-f48806c
   central-instance-enabled: false
   central-instance-build: true
-  schemaNameExclude: [ "chad", "namibia", "gabon" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "gabon-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "gabon", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "gabon-hcm.digit.org", "oyo-hcm.digit.org"]
   namespace: egov
   heap: "-Xmx2048m -Xms512m"
   replicas: 3
@@ -2009,7 +2009,7 @@ project-factory:
   IS_ENVIRONMENT_CENTRAL_INSTANCE: true
   DB_SCHEMA: public
   defaultTenantId: ba
-  factory-kafka-tenant-id-pattern: "(ba|oy|ko|na|ab|pl|bo|ke|so|od|ad|kd|jg|kb|ch|go|zf|abia|si)-"
+  factory-kafka-tenant-id-pattern: "(ba|ko|na|ab|pl|bo|ke|so|od|ad|kd|jg|kb|ch|go|zf|abia|si)-"
   saveCampaignDetails: "save-campaign-details"
   updateCampaignDetails: "update-campaign-details"
   saveProjectCampaignDetailsTopic: "save-project-campaign-details"
@@ -2045,7 +2045,7 @@ project-factory:
   serverTimezone: "UTC"
   attendanceAttendeeSearchPageSize: "100"
   attendanceStaffSearchPageSize: "100"
-  centralInstanceTenantIds: "ba,oy,ko,na,ab,pl,bo,ke,so,od,ad,kd,jg,kb,ch,go,zf,abia,si"
+  centralInstanceTenantIds: "ba,ko,na,ab,pl,bo,ke,so,od,ad,kd,jg,kb,ch,go,zf,abia,si"
   userKafkaCreateBatchSize: '100'
   mappingBulkCreateChunkSize: '150'
   projectBulkCreateChunkSize: '100'
@@ -2086,8 +2086,8 @@ worker-registry:
     maxReplicas: 3
   cpu_requests: 200m
   memory_requests: 368Mi
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   bank-account-length-tenant-overrides: "gabon:9"
 
 excel-ingestion:
@@ -2107,8 +2107,8 @@ excel-ingestion:
   group-id: "egov-excel-ingestion"
   central-instance-build: true
   central-instance-enabled: true
-  schemaNameExclude: [ "chad", "namibia", "gabon" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "gabon-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "gabon", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "gabon-hcm.digit.org", "oyo-hcm.digit.org"]
   cpu_requests: 1
   memory_requests: 4072Mi
   memory_limits: "4072Mi"
@@ -2129,7 +2129,7 @@ excel-ingestion:
   excel-ingestion-sheet-data-save-topic: "save-sheet-data-temp"
   excel-ingestion-sheet-data-delete-topic: "delete-sheet-data-temp"
   excel-ingestion-processing-result-topic: "hcm-processing-result"
-  kafka-tenant-id-pattern: "(ba|oy|ko|na|ab|pl|bo|ke|so|od|ad|kd|jg|kb|ch|go|zf|abia|si)-"
+  kafka-tenant-id-pattern: "(ba|ko|na|ab|pl|bo|ke|so|od|ad|kd|jg|kb|ch|go|zf|abia|si)-"
   java-enable-debug: true
   wait-time-of-each-attempt-ms: "20000"
 
@@ -2385,8 +2385,8 @@ health-attendance:
     tag: attendance-staff-deenrollment-fix-8b590d8
   central-instance-build: true
   central-instance-enabled: true
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   java-enable-debug: false
   heap: "-Xmx512m -Xms256m"
   hpa:
@@ -2427,8 +2427,8 @@ health-muster-roll:
     tag: nigeria-go-deep-report-fix-adaa688
   central-instance-build: true
   central-instance-enabled: true
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   java-enable-debug: false
   heap: "-Xmx512m -Xms256m"
   hpa:
@@ -2453,9 +2453,9 @@ health-expense:
     tag: payments-expense-bankAccNum-length-f245d2e
   central-instance-build: true
   central-instance-enabled: true
-  schemaNameExclude: [ "chad", "bo", "abia", "ko", "ab", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "borno-hcm.digit.org", "abia-hcm.digit.org", "kogi-hcm.digit.org", "fct-abuja-hcm.digit.org", "namibia-hcm.digit.org"]
-  expense-kafka-tenant-id-pattern: "(ba|oy|ko|na|ab|pl|ke|so|od|ad|kd|jg|kb|ch|go|zf|gabon)-"
+  schemaNameExclude: [ "chad", "bo", "abia", "ko", "ab", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "borno-hcm.digit.org", "abia-hcm.digit.org", "kogi-hcm.digit.org", "fct-abuja-hcm.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
+  expense-kafka-tenant-id-pattern: "(ba|ko|na|ab|pl|ke|so|od|ad|kd|jg|kb|ch|go|zf|gabon)-"
   java-enable-debug: false
   java-args: ""
   business-workflow-status-map: "{'EXPENSE.WAGES':'false','EXPENSE.PURCHASE':'false','EXPENSE.SUPERVISION':'false','PAYMENTS.BILL':'true','PAYMENTS.BILLDETAILS':'true'}"
@@ -2605,8 +2605,8 @@ egov-notification-mail:
   memory_limits: 512Mi
 
 egov-notification-push:
-  hostExclude: ["namibia-hcm.digit.org"]
-  schemaNameExclude: [ "namibia" ]
+  hostExclude: ["namibia-hcm.digit.org", "oyo-hcm.digit.org"]
+  schemaNameExclude: [ "namibia", "oy" ]
   namespace: egov
   initContainers:
     dbMigration:
@@ -2616,7 +2616,7 @@ egov-notification-push:
   image:
     repository: egovio/egov-notification-push
     tag: nigeria-go-deep-push-notification-batch-559f031
-  push-token-cleanup-schemas: "ba,oy,ko,na,ab,pl,bo,ke,so,od,ad,kd,jg,kb,ch,go,chad,zf,abia,si,namibia,gabon"
+  push-token-cleanup-schemas: "ba,ko,na,ab,pl,bo,ke,so,od,ad,kd,jg,kb,ch,go,chad,zf,abia,si,namibia,gabon"
   hpa:
     enabled: true
     minReplicas: 4
@@ -2636,8 +2636,8 @@ egov-notification-push:
         value: "DEBUG"
 
 health-notification-service:
-  hostExclude: ["namibia-hcm.digit.org"]
-  schemaNameExclude: [ "namibia" ]
+  hostExclude: ["namibia-hcm.digit.org", "oyo-hcm.digit.org"]
+  schemaNameExclude: [ "namibia", "oy" ]
   namespace: egov
   initContainers:
     dbMigration:
@@ -2797,8 +2797,8 @@ dashboard-analytics:
 
 
 beneficiary-idgen:
-  hostExclude: ["namibia-hcm.digit.org"]
-  schemaNameExclude: [ "namibia" ]
+  hostExclude: ["namibia-hcm.digit.org", "oyo-hcm.digit.org"]
+  schemaNameExclude: [ "namibia", "oy" ]
   namespace: egov
   central-instance-build: true
   central-instance-enabled: true
