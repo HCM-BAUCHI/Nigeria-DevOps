@@ -441,6 +441,7 @@ egov-accesscontrol:
 
 pgr-services:
   hostExclude: ["namibia-hcm.digit.org", "oyo-hcm.digit.org"]
+  pgr-kafka-tenant-id-pattern: "ba-|ko-|na-|ab-|pl-|bo-|ke-|so-|od-|ad-|kd-|jg-|go-"
   schemaNameExclude: [ "namibia", "oy" ]
   db-write-url: true
   initContainers:
