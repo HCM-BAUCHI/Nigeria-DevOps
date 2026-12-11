@@ -2882,7 +2882,7 @@ superset:
 lenspack:
   enabled: true             # turns both charts on or off; add the secrets before this syncs
   image:
-    tag: "da36ea0"           # the Lenspack server; changing only this restarts only the server
+    tag: "b947585"           # the Lenspack server; changing only this restarts only the server
   pluginTag: "3d0bc57"       # Superset's copy of the plugin; change it only when the plugin changes (restarts Superset)
   extraEnv:
     - name: LENSPACK_LLM_PROVIDERS        # Claude Haiku only
@@ -3287,17 +3287,21 @@ lenspack:
           instructions: >-
             Campagne de distribution de MILDA (moustiquaires imprégnées, ITN) au Gabon. Données de l'application de
             terrain HCM. La campagne (bednet_november_2026_prod, CMP-2026-11-20-000750) est fixée par le déploiement :
-            toutes les réponses portent sur elle seule. Ce n'est pas un filtre du tableau de bord ; ne le présente pas comme
-            un filtre à vérifier ou à retirer. Le filtre UserName du tableau de bord n'est pas utilisé par l'assistant.
-            Zones : Région sanitaire > Département sanitaire > Formation sanitaire. Deux modes de distribution,
-            reconnaissables au rôle : SPP (DISTRIBUTOR_REGISTRAR, dénombrement et distribution ensemble) et SFD (REGISTRAR
-            dénombre, puis DISTRIBUTOR distribue). Pour les dates, préférer event_date (une date) à task_date (du texte).
+            toutes les réponses portent sur elle seule. Ce n'est pas un filtre du tableau de bord ; ne le présente pas
+            comme un filtre à vérifier ou à retirer. Le filtre UserName du tableau de bord n'est pas utilisé par
+            l'assistant. Zones : Région sanitaire > Département sanitaire > Formation sanitaire > Site de distribution
+            (spp_sfd). SPP et SFD sont des sites de distribution (spp_sfd), pas des rôles : ventiler par spp_sfd, jamais
+            filtrer un rôle. Un 0, ou un écart avec le tableau de bord : dire que le chiffre porte sur la seule campagne
+            CMP-2026-11-20-000750, alors que le tableau de bord additionne toutes les campagnes, tests compris ; ne pas
+            l'attribuer à l'actualisation ; un filtre plus étroit n'explique jamais un chiffre plus élevé. Un calcul
+            (ratio) : une seule mesure par requête, donc une requête par mesure. Refus ou source muette : une phrase en
+            français, sans message technique. Pour les dates, préférer event_date (une date) à task_date (du texte).
             Coverage, percentages, stock available (stock_in - stock_dispatched) and average closing time
             (hours_to_close_total / complaints_closed) are computed from the base measures: never add or average
             percentages. Targets, stock and users carry no date: a date filter removes them, so do not filter them by
             date. users_* and active_users are distinct counts: never add them across groups or hours. Stock figures add
-            every level (a transfer is logged when sent and when received): say so. Days and hours are UTC (Libreville is
-            UTC+1). The value "(not set)" in a zone column means the place was not filled in. Les noms d'utilisateur
+            every level (a transfer is logged when sent and when received): say so. Days and hours are UTC (Libreville
+            is UTC+1). The value "(not set)" in a zone column means the place was not filled in. Les noms d'utilisateur
             (user_name) sont des codes de connexion, pas des noms de personnes : on peut les citer et ventiler par
             utilisateur. Aucune autre donnée personnelle dans les réponses.
           exclude:                  # never used: household ids, coordinates, net codes, complaint ids
@@ -3306,7 +3310,8 @@ lenspack:
           notDimensions: [country, campaign_name, src, staff_src, nets, nets_success, people, people_success, codes_scanned,
                           manual_codes, hh_reg, tasks, tasks_success, pop_reg, tgt_hh, tgt_pop, tgt_net, stk_received,
                           stk_returned, stk_dispatched, stk_in, records, bales_quantity, actual_bale_scans,
-                          manual_bale_scans, hours_to_close]
+                          manual_bale_scans, hours_to_close,
+                          stk_wh_sent, stk_staff_received, bales_scanned_stock]
           measures:
             - { dataset: itn_gab_area, name: households_visited, agg: sum, column: tasks, label: { en: Households visited, fr: Ménages visités }, hint: "Visites de ménages (tâches de distribution), servis ou non." }
             - { dataset: itn_gab_area, name: households_served, agg: sum, column: tasks_success, label: { en: Households served, fr: Ménages servis }, hint: "Visites terminées par ADMINISTRATION_SUCCESS (MILDA remises)." }
@@ -3337,12 +3342,13 @@ lenspack:
             - { dataset: itn_gab_complaints, name: hours_to_close_total, agg: sum, column: hours_to_close, label: { en: Hours to close (total), fr: Heures de traitement (total) }, hint: "Durée moyenne = total / plaintes clôturées (calcul Lenspack)." }
             - { dataset: itn_gab_refresh, name: data_refreshed_at, agg: max, column: data_refreshed, label: { en: Data refreshed at (UTC), fr: Données actualisées le (UTC) }, hint: "Dernière actualisation des données (heure UTC ; Libreville = UTC+1). Ce n'est pas l'heure du dernier enregistrement reçu." }
           hierarchies:
-            zone: [region, department, health_facility]
+            zone: [region, department, health_facility, spp_sfd]
           labels:
             campaign_number: { en: Campaign number, fr: Numéro de campagne }
             region: { en: Health region, fr: Région sanitaire }
             department: { en: Health department, fr: Département sanitaire }
             health_facility: { en: Health facility, fr: Formation sanitaire }
+            spp_sfd: { en: Distribution site (SPP/SFD), fr: Site de distribution (SPP/SFD) }
             facility_name: { en: Storage point, fr: Point de stockage }
             role: { en: Role, fr: Rôle }
             phase: { en: Phase, fr: Phase }
@@ -3370,8 +3376,20 @@ lenspack:
               "Phase N" = un tour de distribution ; "No phase" = en dehors d'un tour. Vide sur les lignes d'utilisateurs,
               de stock et de cibles.
             role: >-
-              Codes de rôle, à traduire en français : DISTRIBUTOR_REGISTRAR = distributeur-dénombreur (SPP),
-              REGISTRAR = dénombreur, DISTRIBUTOR = distributeur, WAREHOUSE_MANAGER = magasinier, SUPERVISOR = superviseur.
+              Codes de rôle, à traduire en français : DISTRIBUTOR_REGISTRAR = distributeur-dénombreur, REGISTRAR =
+              dénombreur, DISTRIBUTOR = distributeur, WAREHOUSE_MANAGER = magasinier, SUPERVISOR = superviseur. Le rôle
+              ne dit pas si le site est SPP ou SFD : voir spp_sfd.
+            health_facility: >-
+              Formation sanitaire. Les noms peuvent être mal orthographiés ou transcrits de la voix (« Sinte Mari » pour
+              « Sainte-Marie », accents absents) : chercher avec un morceau court du nom ou lister les valeurs, et
+              proposer les noms proches avant de dire qu'un lieu n'existe pas.
+            spp_sfd: >-
+              Site de distribution, un niveau sous la formation sanitaire. Le nom finit par SPPn ou SFDn : c'est le mode
+              de distribution du site. « Par SPP », « dans SPP1 », « SPP contre SFD » : ventiler par spp_sfd, puis
+              additionner les sites SPP d'un côté, SFD de l'autre. Tous les rôles travaillent sur les deux types de
+              site. Les noms peuvent être mal orthographiés ou transcrits de la voix (« Sinte Mari » pour « Sainte-Marie
+              », accents absents) : chercher avec un morceau court du nom ou lister les valeurs, et proposer les noms
+              proches avant de dire qu'un lieu n'existe pas.
             complaint_type: >-
               Codes de type de plainte en anglais : les traduire en français dans les réponses (par exemple
               NotEnoughStock = stock insuffisant, SyncNotWorking = synchronisation impossible).
