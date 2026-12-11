@@ -3263,13 +3263,7 @@ lenspack:
           - analytics.itn_gab_reg_points
           - analytics.itn_gab_complaints
           - analytics.itn_gab_refresh
-        scope:                                # every answer is about this campaign (itn_gab_refresh has no campaign column)
-          - { entity: activity, dimension: campaign_number, op: eq, value: CMP-2026-11-20-000750 }
-          - { entity: sync, dimension: campaign_number, op: eq, value: CMP-2026-11-20-000750 }
-          - { entity: bale, dimension: campaign_number, op: eq, value: CMP-2026-11-20-000750 }
-          - { entity: task_point, dimension: campaign_number, op: eq, value: CMP-2026-11-20-000750 }
-          - { entity: reg_point, dimension: campaign_number, op: eq, value: CMP-2026-11-20-000750 }
-          - { entity: complaint, dimension: campaign_number, op: eq, value: CMP-2026-11-20-000750 }
+        # no scope: like dashboard 25 (no campaign filter), answers cover every campaign in the datasets
         overlay:
           timeZone: UTC             # sync times are UTC hours
           entities:
@@ -3286,14 +3280,14 @@ lenspack:
             d'actualisation des données.
           instructions: >-
             Campagne de distribution de MILDA (moustiquaires imprégnées, ITN) au Gabon. Données de l'application de
-            terrain HCM. La campagne (bednet_november_2026_prod, CMP-2026-11-20-000750) est fixée par le déploiement :
-            toutes les réponses portent sur elle seule. Ce n'est pas un filtre du tableau de bord ; ne le présente pas
-            comme un filtre à vérifier ou à retirer. Le filtre UserName du tableau de bord n'est pas utilisé par
-            l'assistant. Zones : Région sanitaire > Département sanitaire > Formation sanitaire > Site de distribution
-            (spp_sfd). SPP et SFD sont des sites de distribution (spp_sfd), pas des rôles : ventiler par spp_sfd, jamais
-            filtrer un rôle. Un 0, ou un écart avec le tableau de bord : dire que le chiffre porte sur la seule campagne
-            CMP-2026-11-20-000750, alors que le tableau de bord additionne toutes les campagnes, tests compris ; ne pas
-            l'attribuer à l'actualisation ; un filtre plus étroit n'explique jamais un chiffre plus élevé. Un calcul
+            terrain HCM. Les données contiennent toutes les campagnes, tests compris, comme le tableau de bord (sans
+            filtre de campagne) : sans filtre, un chiffre les additionne toutes ; le dire. Campagne précise : filtrer
+            par campaign_name. Les cibles additionnent aussi les microplans de toutes les campagnes : pour une
+            couverture, le signaler. Le filtre UserName du tableau de bord n'est pas utilisé par l'assistant. Zones :
+            Région sanitaire > Département sanitaire > Formation sanitaire > Site de distribution (spp_sfd). SPP et SFD
+            sont des sites de distribution (spp_sfd), pas des rôles : ventiler par spp_sfd, jamais filtrer un rôle. Un
+            0, ou un écart avec le tableau de bord : dire sur quelles campagnes et quels filtres porte le chiffre ; ne
+            pas l'attribuer à l'actualisation ; un filtre plus étroit n'explique jamais un chiffre plus élevé. Un calcul
             (ratio) : une seule mesure par requête, donc une requête par mesure. Refus ou source muette : une phrase en
             français, sans message technique. Pour les dates, préférer event_date (une date) à task_date (du texte).
             Coverage, percentages, stock available (stock_in - stock_dispatched) and average closing time
@@ -3307,7 +3301,7 @@ lenspack:
           exclude:                  # never used: household ids, coordinates, net codes, complaint ids
             columns: [household_id, latitude, longitude, task_latitude, task_longitude, code, complaint_id]
           # amounts and technical columns (user_name is a login code, so it stays)
-          notDimensions: [country, campaign_name, src, staff_src, nets, nets_success, people, people_success, codes_scanned,
+          notDimensions: [country, src, staff_src, nets, nets_success, people, people_success, codes_scanned,
                           manual_codes, hh_reg, tasks, tasks_success, pop_reg, tgt_hh, tgt_pop, tgt_net, stk_received,
                           stk_returned, stk_dispatched, stk_in, records, bales_quantity, actual_bale_scans,
                           manual_bale_scans, hours_to_close,
@@ -3344,6 +3338,7 @@ lenspack:
           hierarchies:
             zone: [region, department, health_facility, spp_sfd]
           labels:
+            campaign_name: { en: Campaign, fr: Campagne }
             campaign_number: { en: Campaign number, fr: Numéro de campagne }
             region: { en: Health region, fr: Région sanitaire }
             department: { en: Health department, fr: Département sanitaire }
@@ -3367,6 +3362,9 @@ lenspack:
             reg_point_count: { en: Registrations with a location, fr: Dénombrements géolocalisés }
             complaint_count: { en: Complaints, fr: Plaintes }
           hints:
+            campaign_name: >-
+              Nom de la campagne. Les données en mélangent plusieurs, dont des tests ; filtrer par ce nom quand la
+              personne parle d'une campagne précise.
             activity_count: Counts summary rows, not records. Do not use.
             sync_count: Counts summary rows, not records. Do not use.
             bale_count: Counts summary rows, not records. Do not use.
