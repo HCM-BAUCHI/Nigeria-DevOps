@@ -49,7 +49,7 @@ transformer:
   namespace: "oyo"
   image:
     repository: egovio/transformer
-    tag: transformer-final-2.1-2c59d3b
+    tag: customize-2.1-transformer-mh-d71ac1d
   heap: "-Xmx768m -Xms512m"
   hpa:
     enabled: true
@@ -157,7 +157,7 @@ transformer:
   expense-bill-detail-create-topic: "oy-expense-bill-detail-create"
   expense-bill-detail-update-topic: "oy-expense-bill-detail-update"
   egov_localization_locale_code: "en_NG"
-  egov-localization-module-name: "hcm-boundary-admin"
+  egov-localization-module-name: "hcm-boundary-"
   egov-boundary-hierarchy-types: "ADMIN"
   transformer-producer-push-batch-size: "100"
   transformer-consumer-create-user-action-topic: "oy-save-user-action-project-task-topic"
