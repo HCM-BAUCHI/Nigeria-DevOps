@@ -49,7 +49,7 @@ transformer:
   namespace: "oyo"
   image:
     repository: egovio/transformer
-    tag: customize-2.1-transformer-mh-d71ac1d
+    tag: transformer-final-2.1-2c59d3b
   heap: "-Xmx768m -Xms512m"
   hpa:
     enabled: true
@@ -60,6 +60,11 @@ transformer:
   cpu_limits: 300m
   memory_limits: 1.25Gi
   java-enable-debug: true
+  egov-elastic-search-port: "9200"
+  project-staff-index-name: "project-staff-index-v1"
+  transformer-consumer-max-poll-records: "20"
+  transformer-consumer-user-status-change-topic: "oy-egov-user-status-change"
+  transformer-error-topic: "oy-transformer-error-topic"
   save-project-task-topic: "oy-save-project-task-topic"
   update-project-task-topic: "oy-update-project-task-topic"
   transformer-producer-bulk-project-task-index-v1-topic: "oy-transformer-producer-bulk-project-task-index-v1-topic"
@@ -133,7 +138,7 @@ transformer:
   transformer-producer-product-variant-index-v1-topic: "oy-transformer-producer-product-variant-index-v1-topic"
   project-campaign-search-response-topic: "oy-project-campaign-search-response-topic"
   project-es-index-name: "project-v1"
-  transformer-consumer-error-tracer-topic: "error-details-indexer-topic"
+  transformer-consumer-error-tracer-topic: "hcm22-error-details-indexer-topic"
   transformer-producer-error-details-index-v1-topic: "oy-transformed-errors-topic"
   transformer-error-skip-error-messages: "UPLOAD_ERROR_FROM_APP"
   transformer-error-skip-error-codes: "DUPLICATE_ENTITY,INDIVIDUAL_ALREADY_MEMBER_OF_HOUSEHOLD,HOUSEHOLD_ALREADY_HAS_HEAD"
@@ -152,11 +157,11 @@ transformer:
   expense-bill-detail-create-topic: "oy-expense-bill-detail-create"
   expense-bill-detail-update-topic: "oy-expense-bill-detail-update"
   egov_localization_locale_code: "en_NG"
-  egov-localization-module-name: "hcm-boundary-"
+  egov-localization-module-name: "hcm-boundary-admin"
   egov-boundary-hierarchy-types: "ADMIN"
   transformer-producer-push-batch-size: "100"
-  transformer-consumer-create-user-action-topic: "oy-save-user-action-project-topic"
-  transformer-consumer-update-user-action-topic: "oy-update-user-action-project-topic"
+  transformer-consumer-create-user-action-topic: "oy-save-user-action-project-task-topic"
+  transformer-consumer-update-user-action-topic: "oy-update-user-action-project-task-topic"
   transformer-producer-user-action-index-v1-topic: "oy-transformer-producer-user-action-index-v1-topic"
   transformer-consumer-attendance-enabled: "false"
   transformer-consumer-attendance-staff-enabled: "false"
@@ -199,7 +204,7 @@ digit-ui:
   namespace: oyo
   image:
     repository: egovio/digit-ui
-    tag: impel-central-instance-nigeria-multiarch-new-f9b9f6fb
+    tag: health-dashboard-digit-ui-8a3b8bbd1b-850
   custom-js-injection: |
     sub_filter.conf: "
       sub_filter  '<head>' '<head>
@@ -211,7 +216,7 @@ payments-ui:
   namespace: oyo
   image:
     repository: egovio/payments-ui
-    tag: HDDF-4931-151549b
+    tag: master-89df4c7
   custom-js-injection: |
     sub_filter.conf: "
       sub_filter  '<head>' '<head>
@@ -222,7 +227,7 @@ workbench-ui:
   namespace: oyo
   image:
     repository: egovio/workbench-ui
-    tag: nigeria_mc-5212cd5
+    tag: console-dev-d7365d7
   custom-js-injection: |
     sub_filter.conf: "
       sub_filter  '<head>' '<head>
@@ -233,7 +238,7 @@ dashboard-ui:
   namespace: oyo
   image:
     repository: egovio/dashboard-ui
-    tag: HDDF-4931-a645e10
+    tag: master-7bcb936
   custom-js-injection: |
     sub_filter.conf: "
       sub_filter  '<head>' '<head>
@@ -246,10 +251,10 @@ health-expense-calculator:
     dbMigration:
       image:
         repository: egovio/health-expense-calculator-db
-        tag: nigeria-go-deep-3fa1c21
+        tag: master-94cbb75
   image:
     repository: egovio/health-expense-calculator
-    tag: nigeria-go-deep-3fa1c21
+    tag: master-94cbb75
   heap: "-Xmx2048m -Xms1024m"
   hpa:
     enabled: true
@@ -272,7 +277,7 @@ health-expense-calculator:
   report-date-time-format: "dd/MM/yyyy HH:mm:ss z"
   tenantId: "oy"
   excell-state-level-tenant-id: "oy"
-  boundary-hierarchy-name: "boundary-hierarchy"
+  boundary-hierarchy-name: "ADMIN"
   calculate-musterroll-health: oy-calculate-musterroll-health
   calculate-error-health: oy-calculate-error-health
   calculate-billmeta-health: oy-calculate-billmeta-health
@@ -287,6 +292,10 @@ health-expense-calculator:
   payment-pdf-key: "health-bill-payment-oy"
   billing-frequency-custom-minimum-days: "1"
   billing-config-v2-enabled: "true"
+  billing-period-generation-enabled: "true"
+  billing-muster-roll-period-aware-enabled: "true"
+  egov-filestore-signature-connect-timeout-ms: "3000"
+  egov-filestore-signature-read-timeout-ms: "10000"
   billing-config-create-topic: oy-billing-config-create
   billing-config-update-topic: oy-billing-config-update
   billing-period-status-update-topic: oy-billing-period-status-update
