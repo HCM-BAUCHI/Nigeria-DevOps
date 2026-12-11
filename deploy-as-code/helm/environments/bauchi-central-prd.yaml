@@ -2882,7 +2882,7 @@ superset:
 lenspack:
   enabled: true             # turns both charts on or off; add the secrets before this syncs
   image:
-    tag: "da36ea0"           # the Lenspack server; changing only this restarts only the server
+    tag: "b947585"           # the Lenspack server; changing only this restarts only the server
   pluginTag: "3d0bc57"       # Superset's copy of the plugin; change it only when the plugin changes (restarts Superset)
   extraEnv:
     - name: LENSPACK_LLM_PROVIDERS        # Claude Haiku only
