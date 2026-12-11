@@ -91,7 +91,7 @@ cluster-configs:
         redis-downsync-host: "ng-central-redis.nolaw2.ng.0001.afs1.cache.amazonaws.com"
         egov-services-fqdn-name: "https://bauchi-hcm-digit.org/" ## Add your Domain Name
         state-level-tenantid-length: "1"
-        kafka-tenant-id-pattern: "(ba|oy|ko|na|ab|pl|bo|ke|so|od|ad|kd|jg|kb|ch|go|zf|abia|si|gabon)-"
+        kafka-tenant-id-pattern: "(ba|ko|na|ab|pl|bo|ke|so|od|ad|kd|jg|kb|ch|go|zf|abia|si|gabon)-"
         state-schema-index-position-tenantid: "0"
         is-environment-central-instance: "true"
         aws-cluster-ip: "https://AD11FA377F3AEE4369833D9626BD7A83.gr7.af-south-1.eks.amazonaws.com"
@@ -440,8 +440,8 @@ egov-accesscontrol:
   memory_limits: 768Mi
 
 pgr-services:
-  hostExclude: ["namibia-hcm.digit.org"]
-  schemaNameExclude: [ "namibia" ]
+  hostExclude: ["namibia-hcm.digit.org", "oyo-hcm.digit.org"]
+  schemaNameExclude: [ "namibia", "oy" ]
   db-write-url: true
   initContainers:
     dbMigration:
@@ -519,8 +519,8 @@ boundary-management:
     tag: master-b912a1c
   central-instance-build: true
   central-instance-enabled: true
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   java-enable-debug: false
   heap: "-Xmx512m -Xms256m"
   hpa:
@@ -1362,8 +1362,8 @@ egov-hrms:
   java-args: -Dspring.profiles.active=monitoring
   employee-applink: "https://bauchi-hcm.digit.org/digit-ui/employee/login"
   java-enable-debug: true
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   spring-datasource-tomcat-max-active: "4"
   server-tomcat-max-threads: "4"
 
@@ -1576,8 +1576,8 @@ facility:
   memory_requests: 512Mi
   cpu_limits: 300m
   memory_limits: 768Mi
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   extraEnv:
     app: |
       - name: TRACER_ERRORSPUBLISH
@@ -1614,8 +1614,8 @@ product:
   memory_requests: 768Mi
   cpu_limits: 1
   memory_limits: 1024Mi
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
 
 egov-localization:
   initContainers:
@@ -1659,8 +1659,8 @@ individual:
   memory_requests: 1Gi
   cpu_limits: 400m
   memory_limits: 1.5Gi
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   egov-beneficiary-idgen-integration-enabled: "true"
   individual-beneficiary-id-validation-enabled: "false"
   spring-datasource-tomcat-max-active: "5"
@@ -1698,8 +1698,8 @@ individual-referral:
   memory_requests: 1.5Gi
   cpu_limits: 400m
   memory_limits: 2Gi
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   egov-beneficiary-idgen-integration-enabled: "true"
   individual-beneficiary-id-validation-enabled: "false"
   extraEnv:
@@ -1739,8 +1739,8 @@ stock:
   memory_requests: 768Mi
   cpu_limits: 300m
   memory_limits: 1Gi
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   java-enable-debug: "true"
   tracer-request-logging-enabled: "true"
   extraEnv:
@@ -1775,8 +1775,8 @@ household:
   memory_requests: 1Gi
   cpu_limits: 400m
   memory_limits: 1.5Gi
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   extraEnv:
     app: |
       - name: TRACER_ERRORSPUBLISH
@@ -1806,8 +1806,8 @@ household-referral:
   memory_requests: 1.5Gi
   cpu_limits: 400m
   memory_limits: 2Gi
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   extraEnv:
     app: |
       - name: TRACER_ERRORSPUBLISH
@@ -1836,8 +1836,8 @@ project:
   memory_requests: 1.25Gi
   cpu_limits: 400m
   memory_limits: 1.5Gi
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   project-task-no-resource-validation-status: "ADMINISTRATION_FAILED,BENEFICIARY_REFUSED,CLOSED_HOUSEHOLD,NOT_ADMINISTERED,BENEFICIARY_DIED,BENEFICIARY_MIGRATED,BENEFICIARY_ABSENT,BENEFICIARY_INELIGIBLE,INELIGIBLE"
   tracer-request-logging-enabled: "true"
   spring-datasource-tomcat-max-active: "5"
@@ -1870,8 +1870,8 @@ project-referral:
   memory_requests: 1.5Gi
   cpu_limits: 300m
   memory_limits: 2Gi
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   project-task-no-resource-validation-status: "ADMINISTRATION_FAILED,BENEFICIARY_REFUSED,CLOSED_HOUSEHOLD,NOT_ADMINISTERED,BENEFICIARY_DIED,BENEFICIARY_MIGRATED,BENEFICIARY_ABSENT,BENEFICIARY_INELIGIBLE,INELIGIBLE"
   extraEnv:
     app: |
@@ -1904,8 +1904,8 @@ referralmanagement:
   memory_requests: 1.75Gi
   cpu_limits: 400m
   memory_limits: 2Gi
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   kafka-consumer-group-id: "health-referral-management"
   search-api-limit: "1000"
   referralmanagement-default-limit: "1000"
@@ -1967,8 +1967,8 @@ service-request:
   memory_requests: 512Mi
   cpu_limits: 300m
   memory_limits: 768Mi
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   
 project-factory:
   initContainers:
@@ -1981,8 +1981,8 @@ project-factory:
     tag: master-ekfrazo-f48806c
   central-instance-enabled: false
   central-instance-build: true
-  schemaNameExclude: [ "chad", "namibia", "gabon" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "gabon-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "gabon", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "gabon-hcm.digit.org", "oyo-hcm.digit.org"]
   namespace: egov
   heap: "-Xmx2048m -Xms512m"
   replicas: 3
@@ -2009,7 +2009,7 @@ project-factory:
   IS_ENVIRONMENT_CENTRAL_INSTANCE: true
   DB_SCHEMA: public
   defaultTenantId: ba
-  factory-kafka-tenant-id-pattern: "(ba|oy|ko|na|ab|pl|bo|ke|so|od|ad|kd|jg|kb|ch|go|zf|abia|si)-"
+  factory-kafka-tenant-id-pattern: "(ba|ko|na|ab|pl|bo|ke|so|od|ad|kd|jg|kb|ch|go|zf|abia|si)-"
   saveCampaignDetails: "save-campaign-details"
   updateCampaignDetails: "update-campaign-details"
   saveProjectCampaignDetailsTopic: "save-project-campaign-details"
@@ -2045,7 +2045,7 @@ project-factory:
   serverTimezone: "UTC"
   attendanceAttendeeSearchPageSize: "100"
   attendanceStaffSearchPageSize: "100"
-  centralInstanceTenantIds: "ba,oy,ko,na,ab,pl,bo,ke,so,od,ad,kd,jg,kb,ch,go,zf,abia,si"
+  centralInstanceTenantIds: "ba,ko,na,ab,pl,bo,ke,so,od,ad,kd,jg,kb,ch,go,zf,abia,si"
   userKafkaCreateBatchSize: '100'
   mappingBulkCreateChunkSize: '150'
   projectBulkCreateChunkSize: '100'
@@ -2086,8 +2086,8 @@ worker-registry:
     maxReplicas: 3
   cpu_requests: 200m
   memory_requests: 368Mi
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   bank-account-length-tenant-overrides: "gabon:9"
 
 excel-ingestion:
@@ -2107,8 +2107,8 @@ excel-ingestion:
   group-id: "egov-excel-ingestion"
   central-instance-build: true
   central-instance-enabled: true
-  schemaNameExclude: [ "chad", "namibia", "gabon" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "gabon-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "gabon", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "gabon-hcm.digit.org", "oyo-hcm.digit.org"]
   cpu_requests: 1
   memory_requests: 4072Mi
   memory_limits: "4072Mi"
@@ -2129,7 +2129,7 @@ excel-ingestion:
   excel-ingestion-sheet-data-save-topic: "save-sheet-data-temp"
   excel-ingestion-sheet-data-delete-topic: "delete-sheet-data-temp"
   excel-ingestion-processing-result-topic: "hcm-processing-result"
-  kafka-tenant-id-pattern: "(ba|oy|ko|na|ab|pl|bo|ke|so|od|ad|kd|jg|kb|ch|go|zf|abia|si)-"
+  kafka-tenant-id-pattern: "(ba|ko|na|ab|pl|bo|ke|so|od|ad|kd|jg|kb|ch|go|zf|abia|si)-"
   java-enable-debug: true
   wait-time-of-each-attempt-ms: "20000"
 
@@ -2385,8 +2385,8 @@ health-attendance:
     tag: attendance-staff-deenrollment-fix-8b590d8
   central-instance-build: true
   central-instance-enabled: true
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   java-enable-debug: false
   heap: "-Xmx512m -Xms256m"
   hpa:
@@ -2427,8 +2427,8 @@ health-muster-roll:
     tag: nigeria-go-deep-report-fix-adaa688
   central-instance-build: true
   central-instance-enabled: true
-  schemaNameExclude: [ "chad", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org"]
+  schemaNameExclude: [ "chad", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   java-enable-debug: false
   heap: "-Xmx512m -Xms256m"
   hpa:
@@ -2453,9 +2453,9 @@ health-expense:
     tag: payments-expense-bankAccNum-length-f245d2e
   central-instance-build: true
   central-instance-enabled: true
-  schemaNameExclude: [ "chad", "bo", "abia", "ko", "ab", "namibia" ]
-  hostExclude: ["chad-hcm-prod.digit.org", "borno-hcm.digit.org", "abia-hcm.digit.org", "kogi-hcm.digit.org", "fct-abuja-hcm.digit.org", "namibia-hcm.digit.org"]
-  expense-kafka-tenant-id-pattern: "(ba|oy|ko|na|ab|pl|ke|so|od|ad|kd|jg|kb|ch|go|zf|gabon)-"
+  schemaNameExclude: [ "chad", "bo", "abia", "ko", "ab", "namibia", "oy" ]
+  hostExclude: ["chad-hcm-prod.digit.org", "borno-hcm.digit.org", "abia-hcm.digit.org", "kogi-hcm.digit.org", "fct-abuja-hcm.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
+  expense-kafka-tenant-id-pattern: "(ba|ko|na|ab|pl|ke|so|od|ad|kd|jg|kb|ch|go|zf|gabon)-"
   java-enable-debug: false
   java-args: ""
   business-workflow-status-map: "{'EXPENSE.WAGES':'false','EXPENSE.PURCHASE':'false','EXPENSE.SUPERVISION':'false','PAYMENTS.BILL':'true','PAYMENTS.BILLDETAILS':'true'}"
@@ -2605,8 +2605,8 @@ egov-notification-mail:
   memory_limits: 512Mi
 
 egov-notification-push:
-  hostExclude: ["namibia-hcm.digit.org"]
-  schemaNameExclude: [ "namibia" ]
+  hostExclude: ["namibia-hcm.digit.org", "oyo-hcm.digit.org"]
+  schemaNameExclude: [ "namibia", "oy" ]
   namespace: egov
   initContainers:
     dbMigration:
@@ -2616,7 +2616,7 @@ egov-notification-push:
   image:
     repository: egovio/egov-notification-push
     tag: nigeria-go-deep-push-notification-batch-559f031
-  push-token-cleanup-schemas: "ba,oy,ko,na,ab,pl,bo,ke,so,od,ad,kd,jg,kb,ch,go,chad,zf,abia,si,namibia,gabon"
+  push-token-cleanup-schemas: "ba,ko,na,ab,pl,bo,ke,so,od,ad,kd,jg,kb,ch,go,chad,zf,abia,si,namibia,gabon"
   hpa:
     enabled: true
     minReplicas: 4
@@ -2636,8 +2636,8 @@ egov-notification-push:
         value: "DEBUG"
 
 health-notification-service:
-  hostExclude: ["namibia-hcm.digit.org"]
-  schemaNameExclude: [ "namibia" ]
+  hostExclude: ["namibia-hcm.digit.org", "oyo-hcm.digit.org"]
+  schemaNameExclude: [ "namibia", "oy" ]
   namespace: egov
   initContainers:
     dbMigration:
@@ -2797,8 +2797,8 @@ dashboard-analytics:
 
 
 beneficiary-idgen:
-  hostExclude: ["namibia-hcm.digit.org"]
-  schemaNameExclude: [ "namibia" ]
+  hostExclude: ["namibia-hcm.digit.org", "oyo-hcm.digit.org"]
+  schemaNameExclude: [ "namibia", "oy" ]
   namespace: egov
   central-instance-build: true
   central-instance-enabled: true
