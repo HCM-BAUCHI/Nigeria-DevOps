@@ -61,7 +61,7 @@ transformer:
   memory_limits: 1.25Gi
   java-enable-debug: true
   egov-elastic-search-port: "9200"
-  project-staff-index-name: "project-staff-index-v1"
+  project-staff-index-name: "oy-project-staff-index-v1"
   transformer-consumer-max-poll-records: "20"
   transformer-consumer-user-status-change-topic: "oy-egov-user-status-change"
   transformer-error-topic: "oy-transformer-error-topic"
