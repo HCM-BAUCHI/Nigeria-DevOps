@@ -176,6 +176,11 @@ spec:
         {{- if .Values.extraEnv.app }}
           {{- tpl .Values.extraEnv.app . | nindent 12 }}
         {{- end }}
+        {{- $jto := index .Values "java-tool-options" }}
+        {{- if and $jto (not (contains "JAVA_TOOL_OPTIONS" (printf "%s%s" (.Values.env | default "") (.Values.extraEnv.app | default "")))) }}
+            - name: JAVA_TOOL_OPTIONS
+              value: {{ $jto | quote }}
+        {{- end }}
       {{- end }}
       {{- if .Values.resources }}                                     
           resources:

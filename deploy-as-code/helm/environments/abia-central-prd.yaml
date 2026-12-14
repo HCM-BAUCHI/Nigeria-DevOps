@@ -138,6 +138,7 @@ transformer:
   transformer-consumer-side-effect-enabled: "false"
 
 health-expense:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   namespace: abia
   central-instance-build: true
   central-instance-enabled: false
@@ -185,6 +186,7 @@ health-expense:
   memory_limits: 768Mi
 
 health-expense-calculator:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   namespace: abia
   service:
     additionalAnnotations: |

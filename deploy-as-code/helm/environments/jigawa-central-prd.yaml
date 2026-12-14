@@ -58,6 +58,7 @@ cluster-configs:
         db-schema-names: "jg"
 
 egov-enc-service:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   secret-name: "egov-enc-service"
   namespace: "jigawa"
   heap: "-Xmx512m -Xms512m"
@@ -71,6 +72,7 @@ egov-enc-service:
   memory_limits: 1Gi
 
 individual:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   initContainers:
     dbMigration:
       enabled: false

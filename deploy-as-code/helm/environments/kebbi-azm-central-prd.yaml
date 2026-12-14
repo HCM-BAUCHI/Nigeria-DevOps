@@ -410,6 +410,7 @@ service-request:
   egov-service-update-topic: "kb-update-service"
 
 egov-enc-service:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   secret-name: "egov-enc-service"
   namespace: "kebbi-azm"
   heap: "-Xmx512m -Xms512m"

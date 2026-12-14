@@ -246,6 +246,7 @@ dashboard-ui:
       ';"
 
 health-expense-calculator:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   namespace: oyo
   initContainers:
     dbMigration:

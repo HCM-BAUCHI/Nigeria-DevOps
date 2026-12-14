@@ -61,6 +61,7 @@ cluster-configs:
         db-schema-names: "kd"
 
 egov-enc-service:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   secret-name: "egov-enc-service"
   namespace: "kaduna"
   initContainers:
@@ -82,6 +83,7 @@ egov-enc-service:
   memory_limits: 1Gi
 
 individual:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   initContainers:
     dbMigration:
       enabled: false
