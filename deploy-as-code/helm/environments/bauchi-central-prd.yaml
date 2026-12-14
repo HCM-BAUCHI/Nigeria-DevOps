@@ -2900,6 +2900,12 @@ superset:
     # Superset's head hook (spa.html includes it in <head>). Not the tail one: Lenspack serves its own
     # tail_js_custom_extra.html (the Ask button) ahead of Superset's templates, so a file there is never read.
     templatePath: /app/superset/templates/head_custom_extra.html
+  # Extra chart types: cluster bubble map, drill-down bar (horizontal, vertical). Image/tag in the chart's values.yaml
+  chartPlugins:
+    enabled: true
+  # Big CSV/Excel exports (ClickHouse, >= 100k rows) as a ZIP of 1M-row parts; row cap raised to 20M for "all rows"
+  lowMemoryExport:
+    enabled: true
 
 # Lenspack ("Ask HCM"): one pack per campaign dashboard, Gabon ITN (25), Kogi ITN (27), Bauchi SMC (28), Oyo SMC (29).
 # Setup notes: github.com/egovernments/innovations/blob/master/nl-dashboard/docs/gabon-pilot-config-notes.md

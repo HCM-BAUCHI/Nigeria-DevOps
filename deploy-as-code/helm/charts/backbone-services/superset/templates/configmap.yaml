@@ -147,6 +147,423 @@ data:
         _csp[_key] = list(_csp.get(_key) or ["'self'"]) + _hosts
     {{- end }}
 
+    {{- if .Values.lowMemoryExport.enabled }}
+
+    # Big CSV / Excel downloads as a ZIP of parts (lowMemoryExport, see values.yaml)
+    # Superset 6.1 runs the whole chart query in memory before it decides to stream a
+    # large CSV, the ClickHouse DB-API driver loads every row before fetchmany(), and
+    # the browser keeps the whole download in memory. Big exports (millions of
+    # rows) therefore ran out of memory. For chart CSV exports on ClickHouse with a
+    # row limit >= CSV_STREAMING_ROW_THRESHOLD this patch:
+    #   1. skips Superset's in-memory pass and starts streaming straight away;
+    #   2. reads ClickHouse block by block (query_row_block_stream), never all rows;
+    #   3. sends ONE zip with CSV parts of LOWMEM_CSV_ROWS_PER_FILE rows each (header
+    #      in every part), compressed on the fly. Each part opens in Excel
+    #      (max 1,048,576 rows) and the browser holds far less data.
+    # SQL Lab's large (streaming) CSV download gets the same zip treatment; it keeps
+    # SQL Lab's row limit. Other databases keep Superset's normal behaviour.
+    # Excel: a chart "Export to Excel" on ClickHouse at/above the same
+    # threshold also becomes a zip, of .xlsx parts (an Excel sheet holds at most
+    # 1,048,576 rows). Each .xlsx is written row by row straight into the download
+    # (an .xlsx is itself a small zip of XML files): no temp files, low memory.
+    # LOWMEM_CSV_ROWS_PER_FILE sets the rows per CSV part (restart after changing it). Permissions,
+    # row-level security, dashboard filters and Jinja are unchanged: the SQL is still
+    # built by Superset's normal query path.
+    import logging as _lowmem_logging
+
+    LOWMEM_CSV_ROWS_PER_FILE = {{ .Values.lowMemoryExport.rowsPerFile | int }}
+    CSV_STREAMING_ROW_THRESHOLD = {{ .Values.lowMemoryExport.streamingRowThreshold | int }}
+    # Row caps (lowMemoryExport.maxRows): an export is cut to them, so they are raised for "all rows" exports
+    SQL_MAX_ROW = {{ .Values.lowMemoryExport.maxRows | int }}
+    TABLE_VIZ_MAX_ROW_SERVER = {{ .Values.lowMemoryExport.maxRows | int }}
+
+    _lowmem_log = _lowmem_logging.getLogger("lowmem_csv")
+    _lowmem_prev_mutator = globals().get("FLASK_APP_MUTATOR")
+
+
+    def _lowmem_csv_patch(app):
+        import csv
+        import io
+        import time
+        import zipfile
+
+        from flask import Response
+        from werkzeug.utils import secure_filename
+
+        from superset import db
+        from superset.charts.data.api import ChartDataRestApi
+        from superset.commands.chart.data.streaming_export_command import StreamingCSVExportCommand
+        from superset.commands.sql_lab.streaming_export_command import StreamingSqlResultExportCommand
+        from superset.sqllab.api import SqlLabRestApi
+        from superset.commands.streaming_export.base import BaseStreamingCSVExportCommand
+        from superset.common.chart_data import ChartDataResultFormat, ChartDataResultType
+        from superset.extensions import security_manager
+
+        rows_per_file = int(app.config.get("LOWMEM_CSV_ROWS_PER_FILE", 1_000_000))
+        bom = app.config.get("CSV_EXPORT", {}).get("encoding", "utf-8") == "utf-8-sig"
+        orig_get_data_response = ChartDataRestApi._get_data_response
+        orig_execute_and_stream = BaseStreamingCSVExportCommand._execute_query_and_stream
+
+        class _Sink:
+            """Write-only target for ZipFile; we hand its bytes to the browser."""
+
+            def __init__(self):
+                self.buf = bytearray()
+
+            def write(self, data):
+                self.buf += data
+                return len(data)
+
+            def flush(self):
+                pass
+
+            def take(self):
+                out = bytes(self.buf)
+                self.buf.clear()
+                return out
+
+        # ---- streamed .xlsx part --------------------------------------------------
+        import datetime as _dt
+        import decimal as _decimal
+        import math as _math
+        import re as _re
+        from xml.sax.saxutils import escape as _xml_escape
+
+        _XML_BAD = _re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
+        _EPOCH = _dt.datetime(1899, 12, 30)
+        _XLSX_STATIC = {
+            "[Content_Types].xml": (
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+                '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+                '<Default Extension="xml" ContentType="application/xml"/>'
+                '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+                '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+                '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+                "</Types>"
+            ),
+            "_rels/.rels": (
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+                "</Relationships>"
+            ),
+            "xl/workbook.xml": (
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+                'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+                '<sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>'
+            ),
+            "xl/_rels/workbook.xml.rels": (
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+                '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+                "</Relationships>"
+            ),
+            # styles: 0 default, 1 date-time, 2 date, 3 bold header
+            "xl/styles.xml": (
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+                '<numFmts count="2"><numFmt numFmtId="164" formatCode="yyyy-mm-dd hh:mm:ss"/>'
+                '<numFmt numFmtId="165" formatCode="yyyy-mm-dd"/></numFmts>'
+                '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font>'
+                '<font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
+                '<fills count="2"><fill><patternFill patternType="none"/></fill>'
+                '<fill><patternFill patternType="gray125"/></fill></fills>'
+                '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
+                '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+                '<cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+                '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
+                '<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
+                '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>'
+                '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
+                "</styleSheet>"
+            ),
+        }
+
+        def _col_letters(n):
+            out = []
+            for i in range(n):
+                s, k = "", i + 1
+                while k:
+                    k, r = divmod(k - 1, 26)
+                    s = chr(65 + r) + s
+                out.append(s)
+            return out
+
+        def _xlsx_text(ref, value, style=""):
+            text = _XML_BAD.sub("", str(value))[:32767]  # Excel's cell text limit
+            return f'<c r="{ref}" t="inlineStr"{style}><is><t xml:space="preserve">{_xml_escape(text)}</t></is></c>'
+
+        def _xlsx_cell(ref, v):
+            # same rules as Superset's own Excel export: numbers above 1e15 become text,
+            # time zones are dropped; text cells are never formulas (no formula injection)
+            if v is None:
+                return ""
+            if isinstance(v, bool):
+                return f'<c r="{ref}" t="b"><v>{int(v)}</v></c>'
+            if isinstance(v, (int, float, _decimal.Decimal)):
+                f = float(v)
+                if _math.isnan(f) or _math.isinf(f):
+                    return ""
+                if abs(f) > 1e15:
+                    return _xlsx_text(ref, v)
+                return f'<c r="{ref}"><v>{v}</v></c>'
+            if isinstance(v, _dt.datetime):
+                serial = (v.replace(tzinfo=None) - _EPOCH).total_seconds() / 86400
+                return f'<c r="{ref}" s="1"><v>{serial:.10f}</v></c>' if serial >= 1 else _xlsx_text(ref, v)
+            if isinstance(v, _dt.date):
+                serial = (v - _EPOCH.date()).days
+                return f'<c r="{ref}" s="2"><v>{serial}</v></c>' if serial >= 1 else _xlsx_text(ref, v)
+            return _xlsx_text(ref, v)
+
+        class _XlsxPart:
+            """One .xlsx (single sheet) written row by row into a writable stream."""
+
+            def __init__(self, stream, header):
+                # the stream is not seekable: zipfile then writes data descriptors itself
+                self.zf = zipfile.ZipFile(stream, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1)
+                for name, xml in _XLSX_STATIC.items():
+                    self.zf.writestr(name, xml)
+                self.cols = _col_letters(len(header))
+                # a sheet part above 4 GB needs zip64 (only with very many columns)
+                self.sheet = self.zf.open("xl/worksheets/sheet1.xml", "w", force_zip64=len(header) > 60)
+                self.row = 1
+                self.sheet.write((
+                    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+                    '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" '
+                    'activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetData>'
+                    '<row r="1">' + "".join(_xlsx_text(f"{c}1", h, ' s="3"') for c, h in zip(self.cols, header)) + "</row>"
+                ).encode("utf-8"))
+
+            def rows(self, rows):
+                parts = []
+                cols = self.cols
+                for r in rows:
+                    self.row += 1
+                    n = self.row
+                    parts.append(f'<row r="{n}">' + "".join(_xlsx_cell(f"{c}{n}", v) for c, v in zip(cols, r)) + "</row>")
+                self.sheet.write("".join(parts).encode("utf-8"))
+
+            def close(self):
+                self.sheet.write(b"</sheetData></worksheet>")
+                self.sheet.close()
+                self.zf.close()
+
+        class _AsCsv:
+            """Let Superset's CSV-only streaming check judge an Excel export by the same threshold."""
+
+            result_format = "csv"
+
+            def __init__(self, qc):
+                self.form_data = qc.form_data
+
+        def _csv_bytes(rows):
+            text = io.StringIO()
+            csv.writer(text, quoting=csv.QUOTE_MINIMAL).writerows(rows)
+            return text.getvalue().encode("utf-8")
+
+        def _get_data_response(self, command, force_cached=False, form_data=None,
+                               datasource=None, filename=None, expected_rows=None,
+                               add_extra_log_payload=None):
+            qc = getattr(command, "_query_context", None)
+            xlsx = qc is not None and qc.result_format == ChartDataResultFormat.XLSX
+            try:
+                direct = (
+                    qc is not None
+                    and qc.result_format in (ChartDataResultFormat.CSV, ChartDataResultFormat.XLSX)
+                    and qc.result_type == ChartDataResultType.FULL
+                    and qc.datasource.database.backend == "clickhousedb"
+                    and self._should_use_streaming(
+                        {"query_context": _AsCsv(qc) if xlsx else qc, "queries": []}, form_data
+                    )
+                )
+            except Exception:  # fall back to the normal path on anything unexpected
+                _lowmem_log.exception("lowmem_csv: streaming check failed, using normal export")
+                direct = False
+            if not direct:
+                return orig_get_data_response(
+                    self, command, force_cached=force_cached, form_data=form_data,
+                    datasource=datasource, filename=filename, expected_rows=expected_rows,
+                    add_extra_log_payload=add_extra_log_payload,
+                )
+            if not security_manager.can_access("can_csv", "Superset"):
+                return self.response_403()
+            export = StreamingCSVExportCommand(qc, 1024)
+            export.validate()
+            export._lowmem_kind = "xlsx" if xlsx else "csv"
+            if not filename:  # the Excel button sends no name: use the chart's, like CSV downloads
+                try:
+                    from superset.models.slice import Slice
+
+                    slice_id = (qc.form_data or {}).get("slice_id") or (form_data or {}).get("slice_id")
+                    chart = db.session.get(Slice, int(slice_id)) if slice_id else None
+                    if chart is not None:
+                        filename = f"{chart.slice_name}_{time.strftime('%Y-%m-%d_%H%M%S')}"
+                except Exception:
+                    _lowmem_log.exception("lowmem_csv: could not name the export after the chart")
+            return _zip_response(export, filename, "export")
+
+        def _zip_response(export, filename, default_base):
+            """Stream `export` (a validated streaming command) as one zip of CSV parts."""
+            base = filename or f"{default_base}.csv"
+            for ext in (".csv", ".zip", ".xlsx"):
+                if base.lower().endswith(ext):
+                    base = base[: -len(ext)]
+                    break
+            base = secure_filename(base) or default_base
+            export._lowmem_zip_base = base
+            generator = export.run()
+            _lowmem_log.info("lowmem_csv: streaming zip export %s.zip (%s parts of %s rows)",
+                             base, getattr(export, "_lowmem_kind", "csv"), f"{rows_per_file:,}")
+            response = Response(
+                generator(),
+                mimetype="application/zip",
+                headers={
+                    "Content-Disposition": f'attachment; filename="{base}.zip"',
+                    "Cache-Control": "no-cache",
+                    "X-Accel-Buffering": "no",
+                },
+                direct_passthrough=False,
+            )
+            response.implicit_sequence_conversion = False
+            return response
+
+        def _execute_query_and_stream(self, sql, database, limit):
+            base = getattr(self, "_lowmem_zip_base", None)
+            if base is None:  # not our export (e.g. another database): Superset's own code
+                yield from orig_execute_and_stream(self, sql, database, limit)
+                return
+            start, rows, parts, in_part, sent = time.time(), 0, 0, 0, 0
+            sink = _Sink()
+            zf = zipfile.ZipFile(sink, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1)
+            entry, header = None, []
+            kind = getattr(self, "_lowmem_kind", "csv")
+            book = None  # current _XlsxPart (Excel)
+
+            def close_part():
+                if book is not None:
+                    book.close()
+                entry.close()
+
+            def new_part():
+                nonlocal entry, parts, in_part, book
+                if entry is not None:
+                    close_part()
+                parts += 1
+                in_part = 0
+                entry = zf.open(f"{base}_part{parts:02d}.{kind}", "w", force_zip64=True)
+                if kind == "xlsx":
+                    book = _XlsxPart(entry, header)
+                    return
+                if bom:
+                    entry.write("\ufeff".encode("utf-8"))
+                entry.write(_csv_bytes([header]))
+
+            def write_rows(rows):
+                if book is not None:
+                    book.rows(rows)
+                else:
+                    entry.write(_csv_bytes(rows))
+
+            with db.session() as session:
+                merged = session.merge(database)
+                with merged.get_sqla_engine() as engine:
+                    raw = engine.raw_connection()
+                    try:
+                        client = raw.dbapi_connection.client
+                        # same %% handling as the DB-API cursor uses for plain SQL
+                        with client.query_row_block_stream(sql.replace("%%", "%")) as stream:
+                            header = list(stream.source.column_names)
+                            for block in stream:
+                                if limit is not None:  # SQL Lab: export only the rows the query showed
+                                    block = block[: max(limit - rows, 0)]
+                                i = 0
+                                while i < len(block):
+                                    if entry is None or in_part >= rows_per_file:
+                                        new_part()
+                                    take = min(len(block) - i, rows_per_file - in_part)
+                                    write_rows(block[i:i + take])
+                                    i += take
+                                    in_part += take
+                                    rows += take
+                                out = sink.take()
+                                if out:
+                                    sent += len(out)
+                                    yield out
+                                if limit is not None and rows >= limit:
+                                    break
+                    finally:
+                        raw.close()
+            if entry is None:  # no rows: still return one part with the header
+                new_part()
+            close_part()
+            zf.close()
+            out = sink.take()
+            sent += len(out)
+            yield out
+            _lowmem_log.info("lowmem_csv: %s rows in %d %s part(s), %.1f MB zip in %.1fs",
+                             f"{rows:,}", parts, kind, sent / 1048576, time.time() - start)
+
+        def _sqllab_streaming_response(self, client_id, filename=None, expected_rows=None):
+            export = StreamingSqlResultExportCommand(client_id, 1024)
+            export.validate()  # query exists + user may access it
+            if export._query.database.backend != "clickhousedb":
+                return orig_sqllab_streaming_response(self, client_id, filename, expected_rows)
+            return _zip_response(export, filename, f"sqllab_{client_id}")
+
+        orig_sqllab_streaming_response = SqlLabRestApi._create_streaming_csv_response
+        SqlLabRestApi._create_streaming_csv_response = _sqllab_streaming_response
+        ChartDataRestApi._get_data_response = _get_data_response
+        BaseStreamingCSVExportCommand._execute_query_and_stream = _execute_query_and_stream
+        _lowmem_log.info("lowmem_csv: patch applied (zip, %s rows per part)", f"{rows_per_file:,}")
+
+
+    def _lowmem_combined_mutator(app):
+        if _lowmem_prev_mutator:
+            _lowmem_prev_mutator(app)
+        try:
+            _lowmem_csv_patch(app)
+        except Exception:
+            _lowmem_log.exception("lowmem_csv: patch NOT applied")
+
+
+    FLASK_APP_MUTATOR = _lowmem_combined_mutator
+    {{- end }}
+    {{- if .Values.chartPlugins.enabled }}
+
+    # Chart plugins (chartPlugins, see values.yaml): lets Superset load extra chart types from the JS bundles
+    # registered in Settings > Manage > Plugins (by setup.py), copied into the static folder by the copy-chart-plugins init container.
+    FEATURE_FLAGS = {**globals().get("FEATURE_FLAGS", {}), "DYNAMIC_PLUGINS": True}
+
+    # Superset 6.1's frontend plugin loader fetches /dynamic-plugins/api/read, but that
+    # route no longer exists (only the Settings > Manage > Plugins admin pages do). Provide it:
+    # a logged-in, read-only list of the registered plugins.
+    _plugins_prev_mutator = globals().get("FLASK_APP_MUTATOR")
+
+
+    def _plugins_mutator(app):
+        if _plugins_prev_mutator:
+            _plugins_prev_mutator(app)
+        from flask import jsonify
+        from flask_login import current_user
+
+        @app.route("/dynamic-plugins/api/read")
+        def _dynamic_plugins_read():
+            from superset import db, is_feature_enabled
+            from superset.models.dynamic_plugins import DynamicPlugin
+
+            if not is_feature_enabled("DYNAMIC_PLUGINS") or not current_user.is_authenticated:
+                return jsonify({"result": []})
+            rows = db.session.query(DynamicPlugin).all()
+            return jsonify({"result": [{"id": p.id, "name": p.name, "key": p.key, "bundle_url": p.bundle_url} for p in rows]})
+
+
+    FLASK_APP_MUTATOR = _plugins_mutator
+    {{- end }}
+
   # Init container: prepares Superset before the web server starts. Every step is idempotent (runs on each start).
   setup.sh: |
     #!/usr/bin/env bash
@@ -193,6 +610,10 @@ data:
     {{- end }}
     {{- if .Values.scopedEditorRoles }}
       5. the scoped editor roles (scopedEditorRoles): editing + SQL Lab on their listed existing connections only.
+    {{- end }}
+    {{- if .Values.chartPlugins.enabled }}
+      6. the chart plugins (chartPlugins): one Settings > Manage > Plugins row per bundle, found by key; name and URL
+         re-applied. A row that can't be written is skipped with a WARNING, so Superset still starts.
     {{- end }}
     """
     import os
@@ -342,6 +763,30 @@ data:
             role.permissions = editor_base + [sm.add_permission_view_menu("database_access", d.perm) for d in databases]
             db.session.commit()
             print(f"applied role {role_name} on {', '.join(connection_names)} ({len(role.permissions)} permissions)")
+        {{- end }}
+        {{- if .Values.chartPlugins.enabled }}
+
+        # Chart plugins: bundles served by Superset itself; ?v=<image tag> makes browsers fetch a new tag fresh
+        from superset.models.dynamic_plugins import DynamicPlugin
+
+        CHART_PLUGINS = [
+        {{- range .Values.chartPlugins.plugins }}
+            ({{ .key | quote }}, {{ .name | quote }}, {{ printf "%s/static/assets/plugins/%s?v=%s" (include "superset.root" $) .file (toString $.Values.chartPlugins.image.tag) | quote }}),
+        {{- end }}
+        ]
+        for key, name, bundle_url in CHART_PLUGINS:
+            try:
+                plugin = db.session.query(DynamicPlugin).filter_by(key=key).one_or_none()
+                if plugin is None:
+                    plugin = DynamicPlugin(key=key)
+                    db.session.add(plugin)
+                plugin.name, plugin.bundle_url = name, bundle_url
+                db.session.commit()
+                print(f"chart plugin {key}: {bundle_url}")
+            except Exception as exc:  # noqa: BLE001  e.g. another row already has this name/URL (all three are unique)
+                db.session.rollback()
+                print(f"WARNING: chart plugin {key} not registered ({type(exc).__name__}: {exc}); "
+                      "fix it in Settings > Manage > Plugins")
         {{- end }}
         print("Superset setup done")
   {{- if .Values.analytics.loaders }}
