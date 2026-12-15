@@ -21,6 +21,7 @@ cluster-configs:
       data: {}
 
 household:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   mdms-service-search-uri: "/mdms-v2/v1/_search"
   household-member-relationship-validation: "false"
   household-member-cosumer-bulk-create-topic: "hcm22-household-member-consumer-bulk-create-topic"
@@ -68,6 +69,7 @@ household:
         value: "hcm22-error-details-indexer-topic"
 
 household-referral:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   mdms-service-search-uri: "/mdms-v2/v1/_search"
   household-member-relationship-validation: "false"
   household-member-cosumer-bulk-create-topic: "hcm22-household-member-consumer-bulk-create-topic"
@@ -114,6 +116,7 @@ household-referral:
         value: "hcm22-error-details-indexer-topic"
 
 individual:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   egov-bulk-create-user-url: "/user/users/v2/_create"
   individual-consumer-bulk-create-topic: "hcm22-individual-consumer-bulk-create-topic"
   individual-consumer-bulk-update-topic: "hcm22-individual-consumer-bulk-update-topic"
@@ -164,6 +167,7 @@ individual:
         value: "hcm22-error-details-indexer-topic"
 
 individual-referral:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   egov-bulk-create-user-url: "/user/users/v2/_create"
   individual-consumer-bulk-create-topic: "hcm22-individual-consumer-bulk-create-topic"
   individual-consumer-bulk-update-topic: "hcm22-individual-consumer-bulk-update-topic"
@@ -212,6 +216,7 @@ individual-referral:
         value: "hcm22-error-details-indexer-topic"
 
 project:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   project-task-consumer-bulk-create-topic: "hcm22-save-project-task-bulk-topic"
   project-task-consumer-bulk-update-topic: "hcm22-update-project-task-bulk-topic"
   project-task-consumer-bulk-delete-topic: "hcm22-delete-project-task-bulk-topic"
@@ -271,6 +276,7 @@ project:
         value: "hcm22-error-details-indexer-topic"
 
 project-referral:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   project-task-consumer-bulk-create-topic: "hcm22-save-project-task-bulk-topic"
   project-task-consumer-bulk-update-topic: "hcm22-update-project-task-bulk-topic"
   project-task-consumer-bulk-delete-topic: "hcm22-delete-project-task-bulk-topic"
@@ -330,6 +336,7 @@ project-referral:
         value: "hcm22-error-details-indexer-topic"
 
 referralmanagement:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   egov-enc-state-level-tenant-ids: "ba,kd,kb,jg,namibia"
   egov-enc-tenant-hosts:
     namibia: egov-enc-service-namibia
@@ -436,6 +443,7 @@ referralmanagement:
         value: "hcm22-error-details-indexer-topic"
 
 product:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   extraEnv:
     app: |
       - name: TRACER_ERRORSTOPIC
@@ -471,6 +479,7 @@ product:
   memory_limits: 1024Mi
 
 facility:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   facility-consumer-bulk-delete-topic: "hcm22-delete-facility-bulk-topic"
   facility-consumer-bulk-create-topic: "hcm22-create-facility-bulk-topic"
   facility-consumer-bulk-update-topic: "hcm22-update-facility-bulk-topic"
@@ -519,6 +528,7 @@ facility:
         value: "hcm22-error-details-indexer-topic"
 
 stock:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   stock-consumer-bulk-delete-topic: "hcm22-delete-stock-bulk-topic"
   stock-consumer-bulk-create-topic: "hcm22-create-stock-bulk-topic"
   stock-consumer-bulk-update-topic: "hcm22-update-stock-bulk-topic"
@@ -568,6 +578,7 @@ stock:
         value: "hcm22-error-details-indexer-topic"
 
 service-request:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   spring-datasource-tomcat-max-active: "2"
   server-tomcat-max-threads: "10"
   extraEnv:
@@ -603,6 +614,7 @@ service-request:
   memory_limits: 768Mi
 
 egov-hrms:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   spring-data-redis-port: "6379"
   kafka-topics-hrms-email-notification: "hcm22-hrms-send-email-notification"
   extraEnv:
@@ -659,6 +671,7 @@ egov-hrms:
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 egov-indexer-namibia:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   spring-datasource-tomcat-max-active: "2"
   server-tomcat-max-threads: "10"
   namespace: hcm22
@@ -730,6 +743,7 @@ egov-indexer-namibia:
         value: "hcm22-stateb-update-pgr-request"
 
 egov-persister-namibia:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   spring-datasource-tomcat-max-active: "2"
   server-tomcat-max-threads: "10"
   namespace: hcm22
@@ -756,6 +770,7 @@ egov-persister-namibia:
       branch: "PROD"                                    ##### Change repo branch with Your fork Repo branch
 
 gateway-hcm22:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   eventlog-topic: "hcm22-springGateway-2-event-log"
   namespace: egov
   image:
@@ -915,6 +930,7 @@ boundary-management:
     maxReplicas: 2
 
 excel-ingestion:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   spring-datasource-tomcat-max-active: "2"
   server-tomcat-max-threads: "10"
   extraEnv:
@@ -1009,7 +1025,7 @@ health-attendance:
       - name: TRACER_KAFKAMESSAGELOGGINGENABLED
         value: "false"
       - name: JAVA_TOOL_OPTIONS
-        value: "-Xmx512m -Xms256m"
+        value: "-Xmx512m -Xms256m -XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
       - name: TRACER_ERRORSTOPIC
         value: "hcm22-egov-error"
   replicas: 1
@@ -1019,6 +1035,7 @@ health-attendance:
     maxReplicas: 2
 
 health-muster-roll:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   spring-datasource-tomcat-max-active: "2"
   server-tomcat-max-threads: "10"
   musterroll-attendance-report-update-topic: "hcm22-attendance-report-update"
@@ -1058,6 +1075,7 @@ health-muster-roll:
     maxReplicas: 2
 
 health-expense:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   spring-datasource-tomcat-max-active: "2"
   server-tomcat-max-threads: "10"
   task-scheduler-bootstrap-tenants: "namibia,oy"
@@ -1107,6 +1125,7 @@ health-expense:
     maxReplicas: 2
 
 worker-registry:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   worker-registry-state-level-tenant-id: "ba"
   tenant-state-level-tenant-id-mappings: ""
   spring-datasource-tomcat-max-active: "2"
@@ -1146,6 +1165,7 @@ worker-registry:
     maxReplicas: 2
 
 health-notification-service:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   spring-datasource-tomcat-max-active: "2"
   server-tomcat-max-threads: "10"
   namespace: hcm22
@@ -1203,6 +1223,7 @@ health-notification-service:
     maxReplicas: 2
 
 pgr-services:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   spring-datasource-tomcat-max-active: "2"
   server-tomcat-max-threads: "10"
   namespace: hcm22
@@ -1235,6 +1256,7 @@ pgr-services:
     maxReplicas: 2
 
 egov-notification-push:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   spring-datasource-tomcat-max-active: "2"
   server-tomcat-max-threads: "10"
   tracer-errors-topic: "hcm22-notification-push-deadletter"
@@ -1274,6 +1296,7 @@ egov-notification-push:
     maxReplicas: 2
 
 beneficiary-idgen:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   namespace: hcm22
   extraEnv:
     app: |

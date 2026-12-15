@@ -162,6 +162,7 @@ chad-project-factory:
   replicas: 3
 
 household:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   db-read-url-enabled: true
   central-instance-build: true
   central-instance-enabled: false
@@ -194,6 +195,7 @@ household:
   household-kafka-delete-topic: chad-delete-household-topic
 
 household-referral:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   central-instance-build: true
   central-instance-enabled: false
   initContainers:
@@ -228,6 +230,7 @@ household-referral:
   household-kafka-delete-topic: chad-delete-household-topic
 
 individual:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   central-instance-build: true
   central-instance-enabled: false
   ingress:
@@ -254,6 +257,7 @@ individual:
   individual-producer-update-user-id-topic: chad-update-user-id-topic
 
 individual-referral:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   central-instance-build: true
   central-instance-enabled: false
   initContainers:
@@ -284,6 +288,7 @@ individual-referral:
 
 
 project:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   db-read-url-enabled: true
   central-instance-build: true
   central-instance-enabled: false
@@ -344,6 +349,7 @@ project:
   project-location-capture-consumer-bulk-create-topic: chad-save-location-capture-project-bulk-health-topic
 
 project-referral:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   central-instance-build: true
   central-instance-enabled: false
   initContainers:
@@ -406,6 +412,7 @@ project-referral:
   project-location-capture-consumer-bulk-create-topic: chad-save-location-capture-project-bulk-health-topic
 
 referralmanagement:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   downsync-separate-services-enabled: true
   central-instance-build: true
   central-instance-enabled: false
@@ -444,6 +451,7 @@ referralmanagement:
   referralmanagement-hfreferral-consumer-bulk-delete-topic: chad-delete-hfreferral-bulk-topic
 
 product:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   central-instance-build: true
   central-instance-enabled: false
   heap: "-Xmx512m -Xms256m"
@@ -467,6 +475,7 @@ product:
   product-variant-kafka-update-topic: chad-update-product-variant-topic
 
 facility:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   db-write-url: true
   central-instance-build: true
   central-instance-enabled: false
@@ -493,6 +502,7 @@ facility:
   facility-consumer-bulk-update-topic: chad-update-facility-bulk-topic
 
 stock:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   db-read-url-enabled: true
   central-instance-build: true
   central-instance-enabled: false
@@ -525,6 +535,7 @@ stock:
   stock-reconciliation-consumer-bulk-update-topic: chad-update-stock-reconciliation-bulk-topic
 
 egov-hrms:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   db-write-url: true
   heap: "-Xmx1024m -Xms512m"
   hpa:
@@ -553,6 +564,7 @@ egov-hrms:
 
 
 service-request:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   db-write-url: true
   central-instance-build: true
   central-instance-enabled: false

@@ -11,6 +11,7 @@
   - `configmaps.egov-service-host.data`: internal service URLs; tenant-specific instances = suffixed keys (`egov-enc-service-kaduna`, `health-expense-borno`)
 - `disableAnnotationTimestamp: true` — suppresses redeploy-timestamp annotation diffs
 - Remaining top-level keys = per-service override blocks (matched via deployer `--set name=<svc>`): `image.tag`, `hpa.*`, resources, `central-instance-build/enabled`, kafka topic envs, service-specific config
+- `<svc>.java-tool-options` → common chart emits `JAVA_TOOL_OPTIONS` (skipped if the env block already defines it; individual/individual-referral/excel-ingestion append it to `heap`); set only on JDK ≥ 11 images — JDK 8 refuses `-XX:-UseBASE64Intrinsics` and won't start
 
 ## ArgoCD Wiring
 

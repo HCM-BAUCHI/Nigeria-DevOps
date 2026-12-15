@@ -38,6 +38,7 @@ payments-ui:
       ';"
 
 excel-ingestion:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   initContainers:
     dbMigration:
       image:
@@ -179,6 +180,7 @@ project-factory:
       yarn prod
 
 health-expense-calculator:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   service:
     additionalAnnotations: |
       zuul/route-host: gabon-hcm.digit.org

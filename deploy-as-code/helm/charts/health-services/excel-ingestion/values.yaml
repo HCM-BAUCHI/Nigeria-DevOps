@@ -230,6 +230,6 @@ env: |
   - name: EXCEL_INGESTION_LISTENER_WATCHDOG_INTERVAL_MS
     value: {{ index .Values "excel-ingestion-listener-watchdog-interval-ms" | default "60000" | quote }}
   - name: JAVA_TOOL_OPTIONS
-    value: {{ index .Values "heap" | quote }}
+    value: {{ trim (printf "%s %s" (index .Values "heap" | default "") (index .Values "java-tool-options" | default "")) | quote }}
   - name: WAIT_TIME_OF_EACH_ATTEMPT_MS
     value: {{ index .Values "wait-time-of-each-attempt-ms" | default "5000" | quote }}

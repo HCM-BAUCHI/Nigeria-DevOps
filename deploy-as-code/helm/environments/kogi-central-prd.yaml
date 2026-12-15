@@ -176,6 +176,7 @@ payments-ui:
       ';"
 
 health-expense:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   namespace: kogi
   central-instance-build: true
   central-instance-enabled: false
@@ -223,6 +224,7 @@ health-expense:
   memory_limits: 768Mi
 
 health-expense-calculator:
+  java-tool-options: "-XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics"
   namespace: kogi
   service:
     additionalAnnotations: |
