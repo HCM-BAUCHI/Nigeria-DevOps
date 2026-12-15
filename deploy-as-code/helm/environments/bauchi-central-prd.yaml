@@ -574,7 +574,7 @@ egov-user:
   heap: "-Xmx1024m -Xms512m"
   hpa:
     enabled: true
-    minReplicas: 4
+    minReplicas: 2
     maxReplicas: 8
   cpu_requests: 500m
   memory_requests: 1.25Gi
@@ -623,7 +623,7 @@ egov-indexer:
   heap: "-Xmx768m -Xms368m"
   hpa:
     enabled: true
-    minReplicas: 2
+    minReplicas: 1
     maxReplicas: 5
   cpu_requests: 300m
   memory_requests: 1Gi
@@ -653,7 +653,7 @@ egov-indexer-chad-kb-kd:
   heap: "-Xmx1536m -Xms1024m"
   hpa:
     enabled: true
-    minReplicas: 2
+    minReplicas: 1
     maxReplicas: 4
   cpu_requests: 300m
   memory_requests: 1.5Gi
@@ -681,7 +681,7 @@ egov-indexer-ba-bo-ke:
   heap: "-Xmx1536m -Xms1024m"
   hpa:
     enabled: true
-    minReplicas: 2
+    minReplicas: 1
     maxReplicas: 6
   cpu_requests: 300m
   memory_requests: 1.5Gi
@@ -785,7 +785,7 @@ egov-indexer-so-zf:
   heap: "-Xmx1536m -Xms1024m"
   hpa:
     enabled: true
-    minReplicas: 2
+    minReplicas: 1
     maxReplicas: 6
   cpu_requests: 300m
   memory_requests: 1.5Gi
@@ -840,7 +840,7 @@ egov-indexer-kd-pl-ab:
   heap: "-Xmx1536m -Xms1024m"
   hpa:
     enabled: true
-    minReplicas: 2
+    minReplicas: 1
     maxReplicas: 4
   cpu_requests: 300m
   memory_requests: 1.5Gi
@@ -868,7 +868,7 @@ egov-indexer-ad-go:
   heap: "-Xmx1536m -Xms1024m"
   hpa:
     enabled: true
-    minReplicas: 2
+    minReplicas: 1
     maxReplicas: 4
   cpu_requests: 300m
   memory_requests: 1.5Gi
@@ -971,7 +971,7 @@ egov-persister-chad-kb-kd:
   heap: "-Xmx1536m -Xms1024m"
   hpa:
     enabled: true
-    minReplicas: 2
+    minReplicas: 1
     maxReplicas: 4
   cpu_requests: 300m
   memory_requests: 1.5Gi
@@ -993,7 +993,7 @@ egov-persister-ch:
   heap: "-Xmx1536m -Xms1024m"
   hpa:
     enabled: true
-    minReplicas: 2
+    minReplicas: 1
     maxReplicas: 4
   cpu_requests: 300m
   memory_requests: 1.5Gi
@@ -1082,7 +1082,7 @@ egov-persister-kd-pl-ab:
   heap: "-Xmx1536m -Xms1024m"
   hpa:
     enabled: true
-    minReplicas: 4
+    minReplicas: 2
     maxReplicas: 6
   cpu_requests: 300m
   memory_requests: 1.5Gi
@@ -1217,7 +1217,7 @@ gateway:
     tag: customize-2.1-gateway-dc34e2b
   hpa:
     enabled: true
-    minReplicas: 4
+    minReplicas: 2
     maxReplicas: 8
   custom-filter-property: "false"
   cpu_requests: 200m
@@ -1375,7 +1375,7 @@ egov-hrms:
   heap: "-Xmx1024m -Xms512m"
   hpa:
     enabled: true
-    minReplicas: 4
+    minReplicas: 2
     maxReplicas: 8
   cpu_requests: 200m
   memory_requests: 1Gi
@@ -1677,7 +1677,7 @@ individual:
   heap: "-Xmx1g -Xms512m"
   hpa:
     enabled: true
-    minReplicas: 6
+    minReplicas: 2
     maxReplicas: 8
   cpu_requests: 300m
   memory_requests: 1Gi
@@ -1716,7 +1716,7 @@ individual-referral:
   heap: "-Xmx1536m -Xms768m"
   hpa:
     enabled: true
-    minReplicas: 3
+    minReplicas: 2
     maxReplicas: 11
   cpu_requests: 300m
   memory_requests: 1.5Gi
@@ -1824,7 +1824,7 @@ household-referral:
   heap: "-Xmx1536m -Xms768m"
   hpa:
     enabled: true
-    minReplicas: 3
+    minReplicas: 2
     maxReplicas: 11
   cpu_requests: 300m
   memory_requests: 1.5Gi
@@ -1854,7 +1854,7 @@ project:
   heap: "-Xmx1g -Xms512m"
   hpa:
     enabled: true
-    minReplicas: 4
+    minReplicas: 2
     maxReplicas: 8
   cpu_requests: 300m
   memory_requests: 1.25Gi
@@ -1888,7 +1888,7 @@ project-referral:
   heap: "-Xmx1536m -Xms768m"
   hpa:
     enabled: true
-    minReplicas: 3
+    minReplicas: 2
     maxReplicas: 11
   cpu_requests: 200m
   memory_requests: 1.5Gi
@@ -1922,7 +1922,7 @@ referralmanagement:
   heap: "-Xmx1536m -Xms768m"
   hpa:
     enabled: true
-    minReplicas: 3
+    minReplicas: 2
     maxReplicas: 11
   cpu_requests: 300m
   memory_requests: 1.75Gi
@@ -2012,7 +2012,7 @@ project-factory:
   replicas: 3
   hpa:
     enabled: true
-    minReplicas: 2
+    minReplicas: 1
     maxReplicas: 3
   cpu_requests: 200m
   memory_requests: 768Mi
@@ -2133,7 +2133,7 @@ excel-ingestion:
   central-instance-enabled: true
   schemaNameExclude: [ "chad", "namibia", "gabon", "oy" ]
   hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "gabon-hcm.digit.org", "oyo-hcm.digit.org"]
-  cpu_requests: 1
+  cpu_requests: "500m"
   memory_requests: 4072Mi
   memory_limits: "4072Mi"
   cpu_limits: "3"
@@ -2412,15 +2412,15 @@ health-attendance:
   schemaNameExclude: [ "chad", "namibia", "oy" ]
   hostExclude: ["chad-hcm-prod.digit.org", "namibia-hcm.digit.org", "oyo-hcm.digit.org"]
   java-enable-debug: false
-  heap: "-Xmx512m -Xms256m"
+  heap: "-Xmx768m -Xms512m"
   hpa:
     enabled: true
     minReplicas: 2
     maxReplicas: 6
   cpu_requests: 200m
-  memory_requests: 512Mi
-  cpu_limits: 300m
-  memory_limits: 768Mi
+  memory_requests: 768Mi
+  cpu_limits: 500m
+  memory_limits: 1Gi
   egov-mdms-service-host-key: 'mdms-v2'
   egov-mdms-service-endpoint-key: "/mdms-v2/v1/_search"
   attendance-register-default-limit: '100'
@@ -2643,7 +2643,7 @@ egov-notification-push:
   push-token-cleanup-schemas: "ba,ko,na,ab,pl,bo,ke,so,od,ad,kd,jg,kb,ch,go,chad,zf,abia,si,namibia,gabon"
   hpa:
     enabled: true
-    minReplicas: 4
+    minReplicas: 1
     maxReplicas: 6
   central-instance-build: true
   central-instance-enabled: true
@@ -2673,7 +2673,7 @@ health-notification-service:
     tag: customize-2.1-health-notification-service-d45063b
   hpa:
     enabled: true
-    minReplicas: 4
+    minReplicas: 2
     maxReplicas: 6
   central-instance-build: true
   central-instance-enabled: true

@@ -54,7 +54,7 @@ excel-ingestion:
     name: gabon-excel-ingestion
     namespace: egov
   group-id: "gabon-excel-ingestion"
-  cpu_requests: 1
+  cpu_requests: "500m"
   memory_requests: 4072Mi
   memory_limits: "4072Mi"
   cpu_limits: "3"
@@ -99,7 +99,7 @@ project-factory:
   replicas: 3
   hpa:
     enabled: false
-    minReplicas: 2
+    minReplicas: 1
     maxReplicas: 3
   cpu_requests: 200m
   memory_requests: 768Mi
