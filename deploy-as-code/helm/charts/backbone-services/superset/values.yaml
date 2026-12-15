@@ -25,6 +25,7 @@
 #   (SELECT on hcm_* only, readonly). Each hcm_<schema> database shows up as a schema in it.
 #   To enable: set clickhouse.enabled: true, add clickhouse-connect to extraPackages, add clickhouse-password to the Secret.
 # * Lenspack (off by default): the "Ask" chat on dashboards. See the lenspack: block below.
+# * Chart plugins and ZIP downloads for big CSV/Excel exports (both off by default): chartPlugins: / lowMemoryExport: below.
 
 name: superset
 namespace: superset
@@ -159,3 +160,44 @@ analytics:
   #    src: https://central-instance-assets.s3.af-south-1.amazonaws.com/gabon/gabon_superset_gtm_ga4.json
   # The image's own template folder (apache/superset: editable install in /app/superset)
   templatePath: /app/superset/templates/tail_js_custom_extra.html
+
+# Extra chart types (Superset DYNAMIC_PLUGINS). Off: no change. On: an init container copies the bundles (/plugins/*.js)
+# from the image into an emptyDir mounted at staticPath, so Superset serves them from its own origin (its CSP allows
+# no other); superset_config.py turns on DYNAMIC_PLUGINS and adds the /dynamic-plugins/api/read route the 6.1 UI calls
+# (removed from 6.1's backend); setup.py registers each bundle in Settings > Manage > Plugins, URL ending ?v=<image.tag>
+# so a new tag is fetched fresh by browsers. Turning it off later leaves the rows; charts of these types then show an error.
+# Image source: Dockerfile + plugin sources, built and pushed by hand (no CI). Use a new tag for every change.
+chartPlugins:
+  enabled: false
+  image:
+    repository: mayankegov/superset-chart-plugins
+    tag: "v1"
+    pullPolicy: IfNotPresent
+  staticPath: /app/superset/static/assets/plugins
+  # key = viz type saved in each chart (never change it once charts use it); name shown in the chart type picker
+  plugins:
+    - key: ext_cluster_map
+      name: Cluster bubble map
+      file: cluster-map.js
+    - key: ext_drilldown_bar
+      name: Drill-down bar (horizontal)
+      file: drilldown-bar.js
+    - key: ext_drilldown_bar_v
+      name: Drill-down bar (vertical)
+      file: drilldown-bar-vertical.js
+
+# Big CSV / Excel downloads as one ZIP of parts (superset_config.py FLASK_APP_MUTATOR patch). Off: Superset's own exports.
+# On, for chart "Export to CSV/Excel" (full data) on ClickHouse with at least streamingRowThreshold rows, and SQL Lab's
+# streamed CSV download: rows are read from ClickHouse block by block and sent as a ZIP of .csv or .xlsx parts of
+# rowsPerFile rows each (Excel's sheet limit is 1,048,576), written on the fly: no temp files, a few hundred MB of
+# server memory even for 10M+ rows. Smaller exports and other databases are unchanged. Responses carry
+# X-Accel-Buffering: no, so ingress-nginx passes them through as they are written.
+lowMemoryExport:
+  enabled: false
+  rowsPerFile: 1000000
+  streamingRowThreshold: 100000   # CSV_STREAMING_ROW_THRESHOLD (Superset's default)
+  # SQL_MAX_ROW and TABLE_VIZ_MAX_ROW_SERVER: cap on the rows any chart / SQL Lab query may return (Superset default
+  # 100000 / 500000); an export is cut to it, so it is raised to allow "all rows" exports. Each chart keeps its own
+  # row limit, but a chart or SQL Lab query set above 100000 rows now loads that many into the server for display
+  # (tables with server pagination load one page; use them for "all rows" report tables).
+  maxRows: 20000000
