@@ -52,6 +52,7 @@ data:
     }
 
     ROW_LIMIT = {{ .Values.config.rowLimit }}
+    SUPERSET_DASHBOARD_POSITION_DATA_LIMIT = {{ .Values.config.dashboardLayoutLimit | int }}  # layout size the browser may save
     SQLLAB_TIMEOUT = {{ .Values.server.timeoutSeconds }}
     SUPERSET_WEBSERVER_TIMEOUT = {{ .Values.server.timeoutSeconds }}
 

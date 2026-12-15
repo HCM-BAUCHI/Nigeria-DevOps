@@ -99,6 +99,9 @@ clickhouse:
 
 config:
   rowLimit: 50000               # max rows a chart can fetch
+  # Largest dashboard layout (position JSON: tabs, rows, charts, titles) Save in the browser accepts; Superset's
+  # default is 65535, smaller than the big campaign dashboards (Oyo ~166k). The API has no such check.
+  dashboardLayoutLimit: 524288
   cacheTimeoutSeconds: 3600      # chart results cached 10 min (the DAG refreshes every 15 min)
   # Navbar language dropdown (Superset LANGUAGES: code -> {flag, name}); shown even with one entry. {} hides it.
   # More, e.g. fr: {flag: fr, name: French} (bundled translations are partly incomplete).
