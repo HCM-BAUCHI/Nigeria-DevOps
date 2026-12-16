@@ -243,6 +243,16 @@ resource "aws_eks_addon" "core_dns" {
   addon_version     = data.aws_eks_addon_version.core_dns.version
   resolve_conflicts_on_create = "OVERWRITE"
   resolve_conflicts_on_update = "OVERWRITE"
+  configuration_values = jsonencode({
+    nodeSelector = {
+      "kubernetes.io/arch" = "arm64"
+    }
+    tolerations = [
+      { key = "CriticalAddonsOnly", operator = "Exists" },
+      { key = "node-role.kubernetes.io/control-plane", effect = "NoSchedule" },
+      { key = "arm64-only", operator = "Equal", value = "true", effect = "NoSchedule" }
+    ]
+  })
 }
 resource "aws_eks_addon" "aws_ebs_csi_driver" {
   depends_on = [module.eks_managed_node_group]
@@ -252,6 +262,19 @@ resource "aws_eks_addon" "aws_ebs_csi_driver" {
   service_account_role_arn = module.ebs_csi_irsa.arn
   resolve_conflicts_on_create = "OVERWRITE"
   resolve_conflicts_on_update = "OVERWRITE"
+  # Pin ebs-csi-controller to ARM nodes; tolerations replace addon defaults, so defaults are re-listed
+  configuration_values = jsonencode({
+    controller = {
+      nodeSelector = {
+        "kubernetes.io/arch" = "arm64"
+      }
+      tolerations = [
+        { key = "CriticalAddonsOnly", operator = "Exists" },
+        { effect = "NoExecute", operator = "Exists", tolerationSeconds = 300 },
+        { key = "arm64-only", operator = "Equal", value = "true", effect = "NoSchedule" }
+      ]
+    }
+  })
 }
 resource "aws_eks_addon" "eks-pod-identity-agent" {
   count = var.enable_karpenter ? 1 : 0
