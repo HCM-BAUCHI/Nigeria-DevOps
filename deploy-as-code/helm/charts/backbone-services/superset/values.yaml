@@ -174,7 +174,7 @@ chartPlugins:
   enabled: false
   image:
     repository: mayankegov/superset-chart-plugins
-    tag: "v1"
+    tag: "v2"
     pullPolicy: IfNotPresent
   staticPath: /app/superset/static/assets/plugins
   # key = viz type saved in each chart (never change it once charts use it); name shown in the chart type picker
@@ -188,6 +188,9 @@ chartPlugins:
     - key: ext_drilldown_bar_v
       name: Drill-down bar (vertical)
       file: drilldown-bar-vertical.js
+    - key: ext_drilldown_table
+      name: Drill-down table
+      file: drilldown-table.js
 
 # Big CSV / Excel downloads as one ZIP of parts (superset_config.py FLASK_APP_MUTATOR patch). Off: Superset's own exports.
 # On, for chart "Export to CSV/Excel" (full data) on ClickHouse with at least streamingRowThreshold rows, and SQL Lab's
