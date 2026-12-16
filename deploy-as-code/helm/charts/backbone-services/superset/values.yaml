@@ -174,7 +174,7 @@ chartPlugins:
   enabled: false
   image:
     repository: mayankegov/superset-chart-plugins
-    tag: "v2"
+    tag: "v3"
     pullPolicy: IfNotPresent
   staticPath: /app/superset/static/assets/plugins
   # key = viz type saved in each chart (never change it once charts use it); name shown in the chart type picker
