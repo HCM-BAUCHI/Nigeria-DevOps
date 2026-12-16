@@ -1,0 +1,73 @@
+## Root "app-of-apps" for the ng-central-prd cluster.
+##
+## Purpose: stop hand-applying the AppProjects, ApplicationSets and Applications
+## under deploy-as-code/helm/charts/argo-cd/. This Application syncs that whole
+## directory, so a merge to the ng-central-prd branch is enough -- no kubectl
+## apply step, and no drift where an appset change is merged but never applied.
+##
+## !! A merge to ng-central-prd under argo-cd/ now goes live immediately.
+## !! Removing an element from an ApplicationSet deletes that Application AND its
+## !! workloads (generated apps carry resources-finalizer; appset policy = sync).
+##
+## Scope: every folder under argo-cd/ must target the ng-central-prd branch and
+## this cluster (https://kubernetes.default.svc). Manifests for other clusters
+## belong on their own branch -- do NOT add them here.
+##
+## BOOTSTRAP (once per cluster, the only manual step that remains).
+## Check the context first -- this must go to the ng-central-prd cluster only:
+##   kubectl config current-context
+##     -> arn:aws:eks:af-south-1:022499048165:cluster/ng-central-prd
+##   kubectl apply -f deploy-as-code/helm/charts/argo-cd/bootstrap/ng-central-prd-bootstrap.yaml
+##
+## Adoption: the existing objects were applied by hand and carry no argocd
+## tracking-id. ServerSideApply lets Argo adopt them in place -- they are not
+## recreated. Expect a brief OutOfSync on first sync; any field that drifted
+## from git will be reset to what git says.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ng-central-prd-bootstrap
+  namespace: argocd
+spec:
+  ## 'default' on purpose: it is NOT one of the projects this Application
+  ## manages, so the root can never prune the project it itself runs under.
+  project: default
+
+  source:
+    ## same URL (incl. casing) as the existing appsets, so the
+    ## central-prd-repo-creds-github credential template matches
+    repoURL: git@github.com:HCM-BAUCHI/Nigeria-Devops.git
+    targetRevision: ng-central-prd
+    path: deploy-as-code/helm/charts/argo-cd
+    directory:
+      ## recurse picks up every tenant folder (egov, cluster-configs, matview,
+      ## per-state folders, ...) and any folder added later.
+      recurse: true
+      include: '*.yaml'
+      ## never let the root manage itself
+      exclude: 'bootstrap/*'
+
+  destination:
+    server: https://kubernetes.default.svc
+    ## AppProject, ApplicationSet and Application objects live in argocd.
+    namespace: argocd
+
+  syncPolicy:
+    automated:
+      ## prune: false. Removing a file from git will NOT delete the object from
+      ## the cluster. Before ever flipping to true, add
+      ## spec.syncPolicy.preserveResourcesOnDeletion: true to the appsets --
+      ## otherwise deleting/renaming an appset file cascades into deleting
+      ## every generated Application and its workloads (a full tenant outage).
+      prune: false
+      selfHeal: true
+    syncOptions:
+      ## Required to adopt the pre-existing objects without recreating them.
+      - ServerSideApply=true
+      - ApplyOutOfSyncOnly=true
+    retry:
+      limit: 10
+      backoff:
+        duration: 15s
+        factor: 2
+        maxDuration: 5m
