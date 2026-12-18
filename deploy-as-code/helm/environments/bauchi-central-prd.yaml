@@ -1093,7 +1093,7 @@ egov-persister-na-oy-ko-jg:
   memory_limits: 2Gi
   images:
     - egovio/egov-persister
-  persist-yml-path: "/work-dir/health-campaign-config/egov-persister/na,/work-dir/health-campaign-config/egov-persister/ko,/work-dir/health-campaign-config/egov-persister/oy,/work-dir/health-campaign-config/egov-persister/jg"
+  persist-yml-path: "/work-dir/health-campaign-config/egov-persister/ko,/work-dir/health-campaign-config/egov-persister/oy"
   initContainers:
     gitSync:
       repo: "git@github.com:HCM-BAUCHI/health-campaign-config"      ##### Change repo url with Your fork Repo url
@@ -1116,7 +1116,7 @@ egov-persister-kd-pl-ab:
   memory_limits: 2Gi
   images:
     - egovio/egov-persister
-  persist-yml-path: "/work-dir/health-campaign-config/egov-persister/kd,/work-dir/health-campaign-config/egov-persister/pl,/work-dir/health-campaign-config/egov-persister/ab"
+  persist-yml-path: "/work-dir/health-campaign-config/egov-persister/ab"
   initContainers:
     gitSync:
       repo: "git@github.com:HCM-BAUCHI/health-campaign-config"      ##### Change repo url with Your fork Repo url
@@ -1139,7 +1139,7 @@ egov-persister-ba-bo-ke:
   memory_limits: 2Gi
   images:
     - egovio/egov-persister
-  persist-yml-path: "/work-dir/health-campaign-config/egov-persister/ba,/work-dir/health-campaign-config/egov-persister/bo,/work-dir/health-campaign-config/egov-persister/ke,/work-dir/health-campaign-config/egov-persister/abia"
+  persist-yml-path: "/work-dir/health-campaign-config/egov-persister/bo,/work-dir/health-campaign-config/egov-persister/abia"
   initContainers:
     gitSync:
       repo: "git@github.com:HCM-BAUCHI/health-campaign-config"      ##### Change repo url with Your fork Repo url
