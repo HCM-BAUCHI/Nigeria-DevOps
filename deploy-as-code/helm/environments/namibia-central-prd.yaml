@@ -38,7 +38,7 @@ payments-ui:
 
 transformer:
   egov-elastic-search-port: "9200"
-  project-staff-index-name: "project-staff-index-v1"
+  project-staff-index-name: "namibia-project-staff-index-v1"
   transformer-consumer-max-poll-records: "20"
   transformer-consumer-user-status-change-topic: "namibia-egov-user-status-change"
   namespace: "namibia"
